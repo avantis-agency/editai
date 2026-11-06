@@ -280,7 +280,7 @@ export function applyOp(spec: EditSpec, src: EditSpec, o: StoredOp, srcDuration:
       const it = brollAt(b, o.at);
       if (it && o.at >= it.start - 0.2 && o.at <= it.end + 0.2) throw new OpError(`já tem B-roll aqui (${it.id}, ${brollName(it)}, ${fmtT(it.start)} a ${fmtT(it.end)}); peça "tira esse b-roll" antes`);
       (b.marks ??= []).push({ at: r3(o.at), ...(o.note ? { note: o.note } : {}) });
-      return `card marcado em ${fmtT(o.at)}: o motor monta o card com a frase desse ponto na próxima prévia (precisa do editonny)`;
+      return `card marcado em ${fmtT(o.at)}: o motor monta o card com a frase desse ponto na próxima prévia (precisa do transcritor local)`;
     }
     case "broll_shorten": {
       const it = spec.broll && spec.broll.mode !== "off" ? brollAt(spec.broll, o.at) : null;
@@ -565,7 +565,7 @@ export const OPS_HELP = [
   { op: "caption_size", fields: "pct (70..140)", what: "caption font as % of the original", example: { op: "caption_size", pct: 110 } },
   { op: "caption_move", fields: "y (45 to 85 % of the height)", what: "move the captions up or down (canvas px)", example: { op: "caption_move", y: 1250 } },
   { op: "broll_remove", fields: "at", what: "remove the B-roll item (card or client media) under T, or a pending card mark", example: { op: "broll_remove", at: 9.6 } },
-  { op: "broll_card", fields: "at, note?", what: "ask for an animated card at T: an editonny suggest_visuals mark, built from the sentence spoken there on the next render (needs editonny)", example: { op: "broll_card", at: 5.7 } },
+  { op: "broll_card", fields: "at, note?", what: "ask for an animated card at T: a suggest_visuals mark, built from the sentence spoken there on the next render (needs the local transcriber)", example: { op: "broll_card", at: 5.7 } },
   { op: "broll_shorten", fields: "at, by=0.5 (0.2..3)", what: "end the B-roll item under T earlier (never under 1.5 s)", example: { op: "broll_shorten", at: 9.6, by: 0.5 } },
 ] as const;
 

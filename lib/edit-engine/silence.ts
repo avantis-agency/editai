@@ -1,9 +1,9 @@
-// Silence in speech, measured (EditAi 2.2.0, wave 2 of the editonny fusion). Bun only.
+// Silence in speech, measured (EditAi 2.2.0). Bun only.
 // The threshold and the 10 ms envelope follow editonny's waveform_cut.py / breaths.py (MIT, Matheus
 // Gomes): floor = 10th percentile, loud speech = 90th percentile, threshold = min(max(floor + 14,
 // loud - 28), loud - 20) dB, and a silence is a run of 10 ms windows under it (breaths.py find).
 // Not ffmpeg silencedetect: it compares each sample's amplitude, so room noise peaks above an RMS threshold
-// and it misses pauses that editonny's breaths.py (and a listener) hear; measured on a real recording in a room with reverb.
+// and it misses pauses that breaths.py (and a listener) hear; measured on a real recording in a room with reverb.
 //   breaths_remaining (qa.ts): the voice of the spec alone (no music, no effects) is rendered and every
 //   silence of 0.25 s or more is listed; the ones the cut declared on purpose (spec.cut.holds) and the
 //   end hold are excused.
@@ -65,7 +65,7 @@ export function quietRuns(db: Float32Array, th: number, minS: number): { start: 
   return out;
 }
 
-/** Silences of a file as editonny's breaths.py measures them: threshold from its own envelope, 10 ms runs. */
+/** Silences of a file as breaths.py measures them: threshold from its own envelope, 10 ms runs. */
 export function silences(file: string, minS: number): { threshold_db: number; runs: { start: number; end: number }[] } {
   const db = envelope(file), th = threshold(db);
   return { threshold_db: th, runs: quietRuns(db, th, minS) };

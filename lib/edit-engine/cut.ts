@@ -1,10 +1,10 @@
-// Measured cut and standard cleanup (EditAi 2.2.0, wave 2 of the editonny fusion). Bun only.
+// Measured cut and standard cleanup (EditAi 2.2.0). Bun only.
 //
 //   bun lib/edit-engine/cli.ts cut <recordings folder | video ...> [--project DIR] [--name N] [--lang pt]
 //        [--script F] [--fix "kiwifai=Kiwify"] [--plan cut.plan.json] [--pace tight|natural|reverent]
 //        [--fit N] [--denoise off|auto|light|strong] [--prompt "Nomes"] [--no-audit] [--dry-run]
 //
-// Raw recordings in, the takes of an EditAi spec out, every step measured by the installed editonny 1.0.0
+// Raw recordings in, the takes of an EditAi spec out, every step measured by the local transcriber (pinned 1.0.0)
 // (subprocess, its .venv Python, -B, offline, nothing written into the install):
 //   1. diagnosis: noise_check.py (noise, clipping, echo) before editing;
 //   2. words: transcribe_batch.py (a folder) or transcribe.py (files), cached in the edit folder;
@@ -30,8 +30,8 @@
 //      transcriber's misspellings;
 //  11. optional denoise (denoise.ts) of each source into a WAV that the takes use as their audio.
 // Output in <project>/editai/cut/<name>/: cut.json (takes, words files, holds, removals, proof), CORTE.md
-// (the report: draft and final side by side, what was cut with times and why) and edit/ (editonny files).
-// Without editonny: exit 3 (the takes are then written by hand or by the agent, as before).
+// (the report: draft and final side by side, what was cut with times and why) and edit/ (files of the local transcriber).
+// Without the local transcriber: exit 3 (the takes are then written by hand or by the agent, as before).
 //
 // --continuous (2.3.0, cut "none"): for a church service, a sermon or anything that must play whole. Only
 // steps 1, 2, 10 and 11 run: diagnosis, words, measured onsets and spelling for the captions, optional
@@ -120,7 +120,7 @@ function scriptTokens(script: string) {
   });
 }
 
-// ── editonny steps ─────────────────────────────────────────────────────────────────
+// ── local transcriber steps ─────────────────────────────────────────────────────────────────
 
 function helper(st: EditonnyStatus, name: string, args: string[], cwd: string, log: string[], timeoutMs = 1_800_000) {
   const r = runHelper(st, name, args, cwd, timeoutMs);
@@ -131,7 +131,7 @@ function helper(st: EditonnyStatus, name: string, args: string[], cwd: string, l
 /** "- clip-a [12.10-13.40] "a gente vai ver" · tomada repetida (...)" lines of automatic-cut.md. */
 export function parseDropped(md: string): { stem: string; a: number; b: number; text: string; reason: string }[] {
   const out: { stem: string; a: number; b: number; text: string; reason: string }[] = [];
-  // the editonny writes the report in text mode: CRLF on Windows
+  // the local transcriber writes the report in text mode: CRLF on Windows
   const sec = md.replace(/\r\n/g, "\n").split(/^## /m).find((s) => /^Tirado/.test(s)) ?? "";
   for (const line of sec.split("\n")) {
     const m = line.trim().match(/^- (.+?) \[([\d.]+)-([\d.]+)\] "(.*)" · (.+)$/);
@@ -255,7 +255,7 @@ export async function runCut(o: CutOptions): Promise<CutResult> {
     verify: { flags: [], clicks: null, inside_words: null, within_speech: null, passes: 0, report: null },
     audit: { ran: false, speech_equal: null, expected: "", heard: "", diff: [], breaths: "", per_interval: "", log: null }, notes, exit: 0,
   };
-  if (!st.usable) { res.exit = 3; notes.push(`sem editonny: ${st.reason}. Os takes ficam a cargo do agente (palavras de outro transcritor), como antes; o QA de silêncio e o SRT continuam.`); writeOut(res, log); return res; }
+  if (!st.usable) { res.exit = 3; notes.push(`sem o transcritor local: ${st.reason}. Os takes ficam a cargo do agente (palavras de outro transcritor), como antes; o QA de silêncio e o SRT continuam.`); writeOut(res, log); return res; }
 
   // 1. diagnosis
   res.diagnosis = noiseCheck(files, edit);
@@ -305,7 +305,7 @@ export async function runCut(o: CutOptions): Promise<CutResult> {
         return { word: text, start: r3(start), end: r3(w.end), whisper: w.text };
       });
       const file = join(wfDir, `${s}.words.json`);
-      writeFileSync(file, JSON.stringify({ source: sources[s], engine: "editonny faster-whisper + align_words (onsets) + EditAi spelling", language: lang,
+      writeFileSync(file, JSON.stringify({ source: sources[s], engine: "transcritor local (faster-whisper) + align_words (onsets) + EditAi spelling", language: lang,
         words: out, note: `source-time words; ${moved} onsets moved by align_words (<= 0.25 s), ${refused} refused (larger jumps are not trusted); spelling from ${sTok.length ? "the script, word by word" : "the transcriber"}${Object.keys(fix).length ? " and --fix" : ""}` }, null, 2));
       res.words_files[basename(sources[s])] = file;
     }
@@ -564,13 +564,13 @@ function writeOut(res: CutResult, log: string[], blocks: Block[] = []) {
       `# Sem cortes (contínuo) · ${res.name}`, "",
       `Material: ${Object.values(res.sources).map((s) => `\`${basename(s)}\``).join(", ")} · ${res.duration.raw.toFixed(1)} s, **inteiro**: nenhuma pausa, respiração ou repetição sai, e não há punch-in, zoom nem reframe.`, "",
       "## Diagnóstico do áudio", "",
-      ...(res.diagnosis?.ok ? res.diagnosis.sources.map((s) => `- \`${basename(s.file)}\`: voz ${s.speech_db} dB, fundo ${s.noise_db} dB, diferença ${s.snr_db} dB (${s.level}); clipping ${s.clipping ?? "?"}; eco ${s.echo ?? "?"}. Sugestão do editonny: denoise \`${s.suggest}\`.`) : [`- ${res.diagnosis?.text ?? "não rodou"}`]),
+      ...(res.diagnosis?.ok ? res.diagnosis.sources.map((s) => `- \`${basename(s.file)}\`: voz ${s.speech_db} dB, fundo ${s.noise_db} dB, diferença ${s.snr_db} dB (${s.level}); clipping ${s.clipping ?? "?"}; eco ${s.echo ?? "?"}. Sugestão do diagnóstico: denoise \`${s.suggest}\`.`) : [`- ${res.diagnosis?.text ?? "não rodou"}`]),
       `- Denoise: ${res.denoise.mode}${Object.keys(res.denoise.sources).length ? ` (${Object.keys(res.denoise.sources).join(", ")})` : ""}. As métricas são indícios; ouça antes de chamar de defeito.`, "",
       "## Takes", "", ...res.takes.map((t) => `- ${t.id}: \`${basename(t.src)}\` de 0 a ${t.duration.toFixed(3)} s (a fonte inteira)${t.audio_src ? ", voz limpa" : ""}`), "",
       "## Notas", "", ...(res.notes.length ? res.notes.map((x) => `- ${x}`) : ["- nenhuma"]), "",
       "## Usar no EditAi", "",
       "No lote de talking head (`th-batch`), o item recebe `\"cut\": \"" + join(res.dir, "cut.json").replace(/\\/g, "/") + "\"`: a fonte inteira, as palavras medidas e o modo sem cortes.", "",
-      "## Comandos do editonny", "", "```", ...log, "```", "",
+      "## Comandos do transcritor local", "", "```", ...log, "```", "",
     ].join("\n"));
     return;
   }
@@ -579,7 +579,7 @@ function writeOut(res: CutResult, log: string[], blocks: Block[] = []) {
     `# Corte medido · ${res.name}`, "",
     `Material: ${Object.values(res.sources).map((s) => `\`${basename(s)}\``).join(", ")} · ${res.duration.raw.toFixed(1)} s brutos → rascunho ${res.duration.draft.toFixed(1)} s → corte final **${res.duration.final.toFixed(1)} s** (ritmo \`${res.pace}\`, J-cut ${res.jcut_frames} quadros).`, "",
     "## Diagnóstico do áudio (antes de editar)", "",
-    ...(res.diagnosis?.ok ? res.diagnosis.sources.map((s) => `- \`${basename(s.file)}\`: voz ${s.speech_db} dB, fundo ${s.noise_db} dB, diferença ${s.snr_db} dB (${s.level}); clipping ${s.clipping ?? "?"}; eco ${s.echo ?? "?"}. Sugestão do editonny: denoise \`${s.suggest}\`.`) : [`- ${res.diagnosis?.text ?? "não rodou"}`]),
+    ...(res.diagnosis?.ok ? res.diagnosis.sources.map((s) => `- \`${basename(s.file)}\`: voz ${s.speech_db} dB, fundo ${s.noise_db} dB, diferença ${s.snr_db} dB (${s.level}); clipping ${s.clipping ?? "?"}; eco ${s.echo ?? "?"}. Sugestão do diagnóstico: denoise \`${s.suggest}\`.`) : [`- ${res.diagnosis?.text ?? "não rodou"}`]),
     `- Denoise: ${res.denoise.mode}${Object.keys(res.denoise.sources).length ? ` (${Object.keys(res.denoise.sources).join(", ")})` : ""}. As métricas são indícios; ouça os trechos antes de chamar de defeito.`, "",
     "## Rascunho automático e corte final, lado a lado", "",
     "| Trecho (fonte) | Fala | Rascunho | Final | Por quê |", "|---|---|---|---|---|", ...rows, "",
@@ -598,7 +598,7 @@ function writeOut(res: CutResult, log: string[], blocks: Block[] = []) {
     "", "## Notas", "", ...(res.notes.length ? res.notes.map((x) => `- ${x}`) : ["- nenhuma"]), "",
     "## Usar no EditAi", "",
     "No lote de talking head (`th-batch`), o item recebe `\"cut\": \"" + join(res.dir, "cut.json").replace(/\\/g, "/") + "\"`: os takes, as palavras e as pausas pedidas vêm daqui.", "",
-    "## Comandos do editonny", "", "```", ...log, "```", "",
+    "## Comandos do transcritor local", "", "```", ...log, "```", "",
   ].join("\n");
   writeFileSync(join(res.dir, "CORTE.md"), md);
 }

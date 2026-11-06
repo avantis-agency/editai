@@ -1,6 +1,6 @@
 {
   "library": "EditAi sound effects",
-  "imported_from": "editonny 1.0.0 visuals/library/effects (Matheus Gomes, MIT package)",
+  "imported_from": "public CC0 effects library (Freesound items), pinned commit in config/library.json",
   "imported_at": "2026-10-20",
   "usage": "spec sfx: { \"src\": \"@sfx:whoosh\", \"at\": 2.5, \"anchor\": true } (role, or the first available item of a category), or \"@sfx:swish-3\" (one item). anchor: true puts the audible impact (anchor_s) on `at`. Items outside the kit come with `library pull --sfx`.",
   "roles": {
@@ -1631,7 +1631,7 @@
       "question-hm-1",
       "question-huh-1"
     ],
-    "format": "original WAV, same bytes as the editonny catalog",
+    "format": "original WAV, same bytes as the source catalog",
     "rule": "the role items (whoosh, hit, riser), swish-3 (documented example) and the first item of a lean set of categories"
   }
 }

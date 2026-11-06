@@ -51,15 +51,15 @@ Coluna "Motor" diz como o `lib/edit-engine/ffmpeg.ts` executa o gancho. "Manual"
 - **Para que serve:** o corte seco entre takes iguais soa "seco" (queixa do usuário na versão B de 17/10/2026); o dissolve entre dois rostos no mesmo lugar funde as duas caras num rosto fantasma (versão A do A/B de 19/10/2026, "meio bugado"). A voz que chega antes do corte puxa o olho para a troca, o crossfade tira o clique, e a mudança de escala faz o corte parecer troca de câmera.
 - **Padrão:** `transitions: {jcut_frames: 2, audio_xfade_ms: 60, punch_alternate: 0.07}`; `framing` igual nos takes. Use 2 quadros quando a última palavra do take termina a menos de 100 ms do corte (o QA `jcut_word_tail` avisa).
 - **Motor:** `transitions` (J-cut e crossfade em `lib/edit-engine/ffmpeg.ts`, punch-ins gerados por `resolveSpec`, trocados por quadro em intervalo semiaberto); `layers[].transition_in: {type: "dissolve"}` só entre `framing` diferentes, senão o spec é inválido e o QA `no_ghost_dissolve` reprova.
-- **Fonte:** J-cut de 4 quadros com corte de cauda de 2 quadros e fades de 30 ms no `helpers/render_cut.py` do editonny 1.0.0 (lido em 19/10/2026 na instalação local do editonny); rosto fantasma do dissolve entre takes iguais no comparativo A/B interno do autor (19/10/2026) e no veredito dele no mesmo dia; "jump cut" e "zoom change" como mudança visual, Strategia-X (01/07/2026).
+- **Fonte:** J-cut de 4 quadros com corte de cauda de 2 quadros e fades de 30 ms no `helpers/render_cut.py` do transcritor local (lido em 19/10/2026 na instalação local); rosto fantasma do dissolve entre takes iguais no comparativo A/B interno do autor (19/10/2026) e no veredito dele no mesmo dia; "jump cut" e "zoom change" como mudança visual, Strategia-X (01/07/2026).
 
 ### `reframe_follow_face` · Vertical seguindo o rosto
 - **O que é:** uma gravação deitada (16:9) vira 9:16 com um corte que acompanha a pessoa: parado enquanto o rosto fica perto do centro, e uma viagem suave quando ela de fato anda.
 - **Quando usar:** palestra, pregação, aula ou entrevista gravada na horizontal que vai para Reels, TikTok ou Shorts.
 - **Para que serve:** o rosto nunca sai do quadro nem fica colado na borda; o corte central fixo perde a pessoa quando ela anda para o lado.
 - **Padrão:** altura inteira da fonte (o microfone na boca fica), rosto no centro, zona morta de 15% da largura do corte (o alvo é onde a pessoa assenta, mediana de 1 s antes a 3 s depois, então balançar para o lado e voltar não arrasta o quadro), viagem de 0,8 a 1,6 s com curva suave, no máximo uma a cada 1,2 s. `layout: "band"` põe a imagem sob uma faixa no topo (cópia desfocada e escurecida, ou cor lisa) que guarda a headline longe da cabeça.
-- **Motor:** `reframe: {mode: "follow-face", layout: "fill" | "band"}` no spec (`lib/edit-engine/reframe.ts`); o rosto vem do `track_faces.py` do editonny 1.0.0 a 10 Hz, por subprocesso; sem editonny, corte central e o QA avisa. QA: `reframe_face` (toda amostra medida do rosto dentro do corte) e `reframe_motion`.
-- **Fonte:** `helpers/track_faces.py` do editonny 1.0.0 (MIT, Matheus Gomes: mediana de 5, zona morta de 3%, movimento de 0,5 s), lido em 25/10/2026; a câmera virtual mais calma por cima é do EditAi.
+- **Motor:** `reframe: {mode: "follow-face", layout: "fill" | "band"}` no spec (`lib/edit-engine/reframe.ts`); o rosto vem do `track_faces.py` do transcritor local a 10 Hz, por subprocesso; sem o transcritor local, corte central e o QA avisa. QA: `reframe_face` (toda amostra medida do rosto dentro do corte) e `reframe_motion`.
+- **Fonte:** `helpers/track_faces.py` do transcritor local (MIT: mediana de 5, zona morta de 3%, movimento de 0,5 s), lido em 25/10/2026; a câmera virtual mais calma por cima é do EditAi.
 
 ### `continuous_take` · Plano contínuo, sem cortes
 - **O que é:** a gravação passa inteira, do primeiro ao último quadro: nenhuma pausa, respiração ou repetição sai, e não há punch-in, zoom, flash nem reframe.
@@ -138,8 +138,8 @@ Coluna "Motor" diz como o `lib/edit-engine/ffmpeg.ts` executa o gancho. "Manual"
 - **Quando usar:** número com unidade, preço com contexto, lista, passos, oferta, virada ou convite a comentar ditos na gravação; ou um ponto marcado com "põe um card aqui".
 - **Para que serve:** a prova visual do que foi dito, sem cortar a voz; troca de estímulo a cada 6 s no máximo.
 - **Padrão:** nada nos 3 primeiros segundos nem nos 2,5 s finais; um item a cada 6 s; o valor sai da fala, nunca do exemplo do modelo (se o detector não leu o valor, o card não entra); fora de olhos e boca, da headline e da legenda. Card que escreve as mesmas palavras esconde a legenda enquanto está na tela; contador e preço deixam a legenda e procuram outro lugar, ou sobem a legenda até logo acima do card. Um som do card por vez, da biblioteca CC0.
-- **Motor:** `broll.items[]` com `kind: "card"` (`cli.ts broll-suggest` e `broll-render`); o editonny 1.0.0 instalado acha o momento (`suggest_visuals.py`) e desenha o `.mov` com alfa (`render_visuals.py`), por subprocesso. QA: `broll_hook_window`, `broll_face`, `broll_caption_overlap`, `broll_quote`, `broll_provenance`.
-- **Fonte:** regras de `suggest_visuals.py` (MIN_GAP, HOOK_DEFAULT, CTA_DEFAULT, LEAD, READ_AFTER) e "Never invent data" do editonny (MIT, Matheus Gomes); `hidesCaptions` do catálogo de cenas dele.
+- **Motor:** `broll.items[]` com `kind: "card"` (`cli.ts broll-suggest` e `broll-render`); o transcritor local acha o momento (`suggest_visuals.py`) e desenha o `.mov` com alfa (`render_visuals.py`), por subprocesso. QA: `broll_hook_window`, `broll_face`, `broll_caption_overlap`, `broll_quote`, `broll_provenance`.
+- **Fonte:** regras de `suggest_visuals.py` (MIN_GAP, HOOK_DEFAULT, CTA_DEFAULT, LEAD, READ_AFTER) e "Never invent data" do transcritor local (MIT); `hidesCaptions` do catálogo de cenas dele.
 
 ### `broll_full` · Mídia do cliente em tela cheia
 - **O que é:** corte de 1,5 a 3 s para uma foto ou vídeo do próprio cliente, com a voz continuando por baixo.
@@ -147,7 +147,7 @@ Coluna "Motor" diz como o `lib/edit-engine/ffmpeg.ts` executa o gancho. "Manual"
 - **Para que serve:** mostrar o produto, o lugar ou o resultado real no segundo em que ele é citado. Mídia real vence o card no mesmo trecho.
 - **Padrão:** entra 0,25 s antes da palavra e dura até o fim da frase (1,5 a 3 s); foto com aproximação lenta, vídeo mudo; whoosh baixo só com música; legenda e headline continuam por cima.
 - **Motor:** `broll.items[]` com `kind: "insert"`, `layout: "full"`.
-- **Fonte:** padrão do `broll_overlay` deste catálogo; inserts do `compose_final.py` do editonny (MIT).
+- **Fonte:** padrão do `broll_overlay` deste catálogo; inserts do `compose_final.py` do transcritor local (MIT).
 
 ### `broll_pip` · Mídia do cliente numa janela
 - **O que é:** a mesma mídia do `broll_full`, numa janela com borda branca, com a pessoa visível ao lado.
@@ -155,7 +155,7 @@ Coluna "Motor" diz como o `lib/edit-engine/ffmpeg.ts` executa o gancho. "Manual"
 - **Para que serve:** prova sem tirar a pessoa da tela.
 - **Padrão:** borda branca de 6 px; o QA confere a janela contra o rosto e a legenda.
 - **Motor:** `broll.items[]` com `kind: "insert"`, `layout: "pip"` e `rect`.
-- **Fonte:** inserts `pip` do `compose_final.py` do editonny (MIT).
+- **Fonte:** inserts `pip` do `compose_final.py` do transcritor local (MIT).
 
 ### `screen_slot` · Tela do app no quadro
 - **O que é:** gravação de tela do app dentro de uma janela com borda, sobre o rosto ou o cenário.
@@ -221,7 +221,7 @@ Coluna "Motor" diz como o `lib/edit-engine/ffmpeg.ts` executa o gancho. "Manual"
 - **Para que serve:** energia e continuidade entre os cortes sem competir com a voz.
 - **Padrão:** música 22 LU abaixo da voz (`below_voice_db: 22`, medido no stem já abaixado), ducking máximo de 8 dB (`duck_db`), ataque 15 ms, soltura 350 ms; fade de entrada 0,15 s (0,4 s se entra depois do início) e de saída 1,5 s, limitado a um terço do trecho com música. Efeitos com `only_with_music: true` só entram quando há música, e baixos (−26 a −32 dB).
 - **Motor:** `audio.music` em `lib/edit-engine/ffmpeg.ts`: o nível da voz sai de um passe só de voz (ebur128), o limiar do sidechain fica 30 dB abaixo dele, o ganho da música sai de um passe com o stem abaixado e o ducking medido vai para `audio.music.measured`. Mix final em −14 LUFS e pico conferido depois do AAC.
-- **Fonte:** parâmetros do `helpers/mix_music.py` do editonny 1.0.0 (ratio 20, ataque 15 ms, soltura 350 ms, mix limitado ao ducking pedido, fade final de 1,5 s, lido em 19/10/2026); no A/B de 19/10/2026 a música ficou 22 dB abaixo da voz com ducking medido de 7,7 dB (relatório `.music.json` do editonny no A/B); filtro `sidechaincompress` da documentação do ffmpeg (`ffmpeg -h filter=sidechaincompress`, ffmpeg 8.1.1).
+- **Fonte:** parâmetros do `helpers/mix_music.py` do transcritor local (ratio 20, ataque 15 ms, soltura 350 ms, mix limitado ao ducking pedido, fade final de 1,5 s, lido em 19/10/2026); no A/B de 19/10/2026 a música ficou 22 dB abaixo da voz com ducking medido de 7,7 dB (relatório `.music.json` do A/B); filtro `sidechaincompress` da documentação do ffmpeg (`ffmpeg -h filter=sidechaincompress`, ffmpeg 8.1.1).
 
 ## Ganchos de legenda e texto
 
@@ -247,7 +247,7 @@ Coluna "Motor" diz como o `lib/edit-engine/ffmpeg.ts` executa o gancho. "Manual"
 - **Para que serve:** no A/B de 19/10/2026 o usuário preferiu a legenda da versão A ("a legenda e a headline ficou melhor que o nosso"). Caixa alta condensada lê em um olhar, e o crescimento da palavra marca o ritmo da fala sem mudar a cor de tudo.
 - **Padrão:** `captions.preset: "bold-word"`, `font_px` 76, `max_width_px` 820 (o motor mede cada grupo e reduz só o que passa), `emphasis_color` `#ffd84d`, `pop_scale` 114, `max_words` 3, palavras-chave marcadas com `emphasis: true` nas palavras transcritas.
 - **Motor:** `lib/edit-engine/ass.ts` (`boldWordEvents`), ajuste por grupo em `safezones.ts` (`fitCaptions`).
-- **Fonte:** cena de legenda da versão A do A/B interno do autor (Montserrat 900, 70 px, palavra a 114%, amarelo `#ffd84d`) e o veredito do usuário no mesmo dia; fonte Anton (SIL OFL 1.1, `assets/fonts/OFL-Anton.txt`), copiada do editonny 1.0.0.
+- **Fonte:** cena de legenda da versão A do A/B interno do autor (Montserrat 900, 70 px, palavra a 114%, amarelo `#ffd84d`) e o veredito do usuário no mesmo dia; fonte Anton (SIL OFL 1.1, `assets/fonts/OFL-Anton.txt`), baixada do Google Fonts (commit fixado em `config/setup.json`).
 
 ### `caption_single_word` · Legenda uma palavra por vez
 - **O que é:** uma palavra na tela de cada vez, entrando no início dela e saindo quando a próxima começa (ou até 0,25 s na pausa). A frase nunca se acumula. Branca, em negrito, com sombra preta suave (desfocada e um pouco deslocada), sem contorno grosso e sem cor de destaque.

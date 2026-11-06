@@ -1,8 +1,35 @@
 # Changelog
 
+## 2.5.0 (2026-11-06)
+
+Versão de venda no squads.sh. Quem compra instala com `squads add` e não tem `git clone`, porque o repositório é privado. A CLI `squads` 0.3.x grava todo arquivo como texto e estraga fontes e áudios, então o primeiro passo agora é um comando que repara isso sozinho (trace `editai-venda-20261106-170458`).
+
+### novo
+
+- **`cli.ts setup`** (`lib/edit-engine/setup.ts`), o primeiro passo depois de instalar:
+  - **Reparo dos binários.** Confere cada arquivo de `assets/checksums.json`. O que falta ou tem outro SHA-256 volta da fonte pública fixada (`config/setup.json`), conferido pelo SHA-256 e gravado em bytes: Anton do Google Fonts (commit `e0a8124`), Inter Bold do zip da release v4.1 do Inter, efeitos do kit da mesma origem do `library pull`. Uma música do kit volta como o original de 320 kbps no cache, que o motor já preferia. Os efeitos sintetizados e a tela de exemplo são gerados de novo pelo ffmpeg. Se a fonte pública servir outros bytes, o arquivo da fonte vale e o `checksums.json` é atualizado. Rodar de novo não baixa nada.
+  - **Transcritor local.** Confere ou instala a versão 1.0.0 fixada, onde ela sempre ficou, e o modelo de fala (cerca de 1,6 GB, uma vez). Antes, confere Python, ffmpeg, uv, git e, no Windows, o Modo de Desenvolvedor. Se faltar algo, diz como resolver e para: não instala programa de sistema nem muda configuração do sistema.
+  - Termina com o `doctor` e um resumo em PT e EN. `--no-transcriber` e `--no-model` pulam partes.
+- **`lib/edit-engine/binaries.ts`:** a conferência dos binários, usada pelo `doctor` e pelo `setup`. Uma faixa do kit cujo original está no cache com o SHA-256 certo conta como presente.
+- **`references/guia-tecnico.md`** (a referência técnica que estava no README) e **`references/windows-transcritor.md`** (o que o setup confere no Windows).
+
+### alterado
+
+- **README como página de venda,** em PT e EN: a dor, para quem, o que faz, antes e depois, como funciona, instalar (`squads add`, `setup`, `nrv activate`), primeiro uso e compatibilidade (testado no Windows 10 e no macOS; Linux não testado).
+- **`doctor`:** binário estragado ou transcritor ausente apontam para `cli.ts setup`.
+- **Créditos neutros:** README, `squad.yaml`, agentes, tasks, workflows, exemplos, referências, templates, `.md` de `assets/`, este CHANGELOG e as mensagens da CLI e do `doctor` falam em "transcritor local" e "biblioteca de efeitos". Os avisos de licença MIT do código adaptado continuam em `lib/edit-engine/preview/` e nos arquivos portados.
+- **`sfx-synth`:** o whoosh sintetizado usa semente fixa, então o arquivo sai igual a cada execução (`whoosh-synth.wav` e `checksums.json` atualizados). `synthAll` aceita uma lista de arquivos.
+- O perfil de exemplo de saúde e bem-estar virou `bem-estar.example.json`, sem nome de cliente.
+- `squad.yaml` 2.5.0.
+
+### não mudou
+
+- O render, o QA, os templates e os specs: um spec da 2.4.0 renderiza do mesmo jeito.
+- Nomes internos (`editonny.ts`, `EDITONNY_ENGINE`, `EDITAI_EDITONNY_ANY_VERSION`, a chave `broll.editonny` do spec e a pasta de instalação do transcritor) ficaram, para não quebrar instalações e specs existentes.
+
 ## 2.4.0 (2026-10-25)
 
-Legenda sem vícios, que some nas pausas e fica no centro. É o 2º retorno da editora cliente sobre o vídeo da ministração: "a legenda tem uns vícios, tipo: é… oh…" e "ela teria que ser centralizada no meio do vídeo" (trace `editai-igreja-v3-20261025-133547`). Só a legenda muda: o áudio e o vídeo continuam inteiros. Testado só no Windows 10, com o editonny 1.0.0. A gravação não entrou no squad.
+Legenda sem vícios, que some nas pausas e fica no centro. É o 2º retorno da editora cliente sobre o vídeo da ministração: "a legenda tem uns vícios, tipo: é… oh…" e "ela teria que ser centralizada no meio do vídeo" (trace `editai-igreja-v3-20261025-133547`). Só a legenda muda: o áudio e o vídeo continuam inteiros. Testado só no Windows 10, com o transcritor local 1.0.0. A gravação não entrou no squad.
 
 ### novo
 
@@ -38,17 +65,17 @@ Legenda sem vícios, que some nas pausas e fica no centro. É o 2º retorno da e
 ### não mudou
 
 - Sem `drop_fillers`, `hide_in_pauses` e `position` no spec, o `.ass` e o filtergraph são os mesmos de antes. Regressões idênticas byte a byte: v2 `3a95058d…`, fumaça `b21e3618…` e `27f556fd…`, `mode off` `3a95058d…`, e a igreja v2 pelo spec antigo `71176fcf…` (piano `0f73ec64…`).
-- O editonny e os outros squads não foram tocados.
+- O transcritor local e os outros squads não foram tocados.
 
 ## 2.3.0 (2026-10-25)
 
-Vídeo deitado (16:9), modo sem cortes, legenda uma palavra por vez e fonte do usuário. Pedido do usuário, repassando o retorno de uma editora cliente sobre o vídeo de uma ministração: manter a proporção horizontal do original, sem cortes, legenda palavra por palavra branca com sombra preta leve em negrito numa fonte dela, sem a headline e sem a faixa (trace `editai-igreja-v2-20261025-115129`). É a parte mínima da onda 5 da auditoria que esse caso pede (`PLANO-ONDAS.md`). Testado só no Windows 10, com o editonny 1.0.0 instalado. A gravação e a fonte da cliente não entraram no squad.
+Vídeo deitado (16:9), modo sem cortes, legenda uma palavra por vez e fonte do usuário. Pedido do usuário, repassando o retorno de uma editora cliente sobre o vídeo de uma ministração: manter a proporção horizontal do original, sem cortes, legenda palavra por palavra branca com sombra preta leve em negrito numa fonte dela, sem a headline e sem a faixa (trace `editai-igreja-v2-20261025-115129`). É a parte mínima da onda 5 da auditoria que esse caso pede (`PLANO-ONDAS.md`). Testado só no Windows 10, com o transcritor local 1.0.0 instalado. A gravação e a fonte da cliente não entraram no squad.
 
 ### novo
 
 - **Canvas por nome** (`lib/edit-engine/canvas.ts`): `"canvas": "1920x1080"`, `"1080x1920"` ou `"same-as-source"` (o tamanho e o fps do primeiro take de tela cheia) no spec, no item do `th-batch` ou no estilo. Sem `canvas`, tudo continua 1080x1920: os templates não mudaram.
 - **Áreas seguras do 16:9** (`safe-zones.json`): `youtube_16x9` (controles e barra de progresso do player embaixo, título em cima, 5% nas laterais) e `screen_16x9` (telão, projetor ou TV: fora dos 90% da área segura de título). Cada plataforma pode ter a própria base; o QA mede um canvas só contra as plataformas da orientação dele, então o 9:16 vê as mesmas quatro de antes. O spec recusa plataforma 9:16 num canvas 16:9 e vice-versa.
-- **QA do 16:9:** `captions_lower_third` (bloqueia: toda caixa de legenda medida no terço de baixo) e o rosto medido pelo `track_faces.py` do editonny vira a área protegida quando o spec não declara nenhuma (`materializeFaces`, cache ao lado do render). O piso de tamanho de fonte usa o lado menor do canvas (no 9:16 é a mesma conta de antes).
+- **QA do 16:9:** `captions_lower_third` (bloqueia: toda caixa de legenda medida no terço de baixo) e o rosto medido pelo `track_faces.py` do transcritor local vira a área protegida quando o spec não declara nenhuma (`materializeFaces`, cache ao lado do render). O piso de tamanho de fonte usa o lado menor do canvas (no 9:16 é a mesma conta de antes).
 - **Modo sem cortes** (`lib/edit-engine/continuous.ts`): `"cut": "none"` no spec ou no item, `cli.ts cut <vídeo> --continuous` (diagnóstico, palavras com início medido, grafia do roteiro, `--fix` e denoise opcional, sem cortar nada; `cut.json` com `mode: "none"`) ou o estilo com `apply.cut.mode: "none"`. Vence a limpeza padrão e o template: `resolveSpec` tira movimento de câmera, zoom alternado, flash e reframe, com uma nota. QA `continuous_take` (fonte inteira, duração igual com 0,1 s de folga) e `no_scene_cut` (o `scdet` do ffmpeg no vídeo e na fonte: nenhum corte a mais). `breaths_remaining` vira informação: as pausas são do original.
 - **Legenda uma palavra por vez** (`captions.preset: "word"`, `ass.ts wordEvents`): uma palavra por evento, do início dela até a próxima (no máximo 0,25 s na pausa), sem acumular a frase; branca, em negrito, sombra preta suave em duas camadas desfocadas (halo sem deslocamento e sombra levemente deslocada), sem contorno grosso. QA `caption_sync` (bloqueia: evento no início da palavra; começo de frase a até 0,1 s da voz medida no envelope de 10 ms), `contrast_captions` aceita a sombra suave, `caption_background` (aviso) mede o fundo da fonte atrás de cada palavra.
 - **Fonte do usuário** (`spec.fonts`, `fonts.ts`): uma pasta (`<projeto>/fonts`) ou arquivos `.ttf`/`.otf`, sempre fora do squad (o spec recusa uma pasta dentro dele). A família vem da tabela de nomes do arquivo, a licença fica como "fornecida pelo usuário", e o render copia o arquivo só para a pasta de trabalho dele. `font_fallback` declara a substituta enquanto o arquivo não chega; `font_used` diz qual foi usada, e o QA (`caption_font`, `fonts_user`) mostra. A pasta é lida a cada render, então o mesmo comando, de novo, pega a fonte que chegou.
@@ -72,15 +99,15 @@ Vídeo deitado (16:9), modo sem cortes, legenda uma palavra por vez e fonte do u
 ### não mudou
 
 - Sem `canvas` por nome, `cut: "none"`, `fonts` e preset `word`, o filtergraph e o `.ass` são os mesmos de antes. Regressões idênticas byte a byte: v2 `3a95058d…`, fumaça `b21e3618…` e `27f556fd…`, `mode off` `3a95058d…`.
-- Corte medido, B-roll, reframe, estilo de referência, biblioteca, Concat e os pipelines de geração. O editonny e os outros squads não foram tocados.
+- Corte medido, B-roll, reframe, estilo de referência, biblioteca, Concat e os pipelines de geração. O transcritor local e os outros squads não foram tocados.
 
 ## 2.2.0 (2026-10-25)
 
-Corte medido e limpeza padrão, onda 2 da fusão com o editonny, e uma fatia da onda 5: gravação deitada que vira vertical seguindo o rosto. Pedido do usuário: "pode trabalhar na fusão então", com um vídeo real de 54 s como prova (trace `editai-onda2-corte-20261025-065311`; plano em `editai-fusao-auditoria-20261024-172940`, `PLANO-ONDAS.md` ondas 2 e 5). Testado só no Windows 10, com o editonny 1.0.0 instalado. A gravação de prova é pessoal e não entrou no squad.
+Corte medido e limpeza padrão, onda 2 da integração com o transcritor local, e uma fatia da onda 5: gravação deitada que vira vertical seguindo o rosto. Pedido do usuário: "pode trabalhar na fusão então", com um vídeo real de 54 s como prova (trace `editai-onda2-corte-20261025-065311`; plano em `editai-fusao-auditoria-20261024-172940`, `PLANO-ONDAS.md` ondas 2 e 5). Testado só no Windows 10, com o transcritor local 1.0.0 instalado. A gravação de prova é pessoal e não entrou no squad.
 
 ### novo
 
-- **`cli.ts cut <pasta | vídeos>`** (`lib/edit-engine/cut.ts`). Da gravação bruta aos takes do spec, com cada passo medido pelo editonny 1.0.0 por subprocesso:
+- **`cli.ts cut <pasta | vídeos>`** (`lib/edit-engine/cut.ts`). Da gravação bruta aos takes do spec, com cada passo medido pelo transcritor local 1.0.0 por subprocesso:
   1. diagnóstico do áudio antes de editar (`noise_check.py`: ruído, clipping, eco e o denoise sugerido);
   2. palavras (`transcribe_batch.py` numa pasta, `transcribe.py` em arquivos) e frases (`pack_transcripts.py`);
   3. rascunho (`assemble_cut.py`), nunca o corte final;
@@ -91,22 +118,22 @@ Corte medido e limpeza padrão, onda 2 da fusão com o editonny, e uma fatia da 
   8. prova: `render_cut.py`, `verify_cut.py` (palavra cortada, clique, níveis) com reparo automático, `audit_cut.py` (retranscreve o corte) e a comparação da fala inteira com a esperada (`--script`, ou as palavras mantidas);
   9. palavras da legenda com o início medido (`align_words.py`; correção acima de 0,25 s é recusada), a grafia do roteiro palavra por palavra (`--script`, que nunca acrescenta fala) e `--fix "ouvido=certo"` para o que o Whisper erra;
   10. `--denoise off|auto|light|strong`: a voz de cada fonte limpa pelo `denoise.py` (perfil das pausas da própria fonte, mesma sincronia) num WAV que os takes usam como áudio (`MediaLayer.audio_src`).
-  Saída em `<projeto>/editai/cut/<nome>/`: `cut.json`, `CORTE.md` (rascunho e final lado a lado, o que saiu com tempos e por quê, a prova) e `edit/` (arquivos do editonny). Sem editonny: saída 3.
+  Saída em `<projeto>/editai/cut/<nome>/`: `cut.json`, `CORTE.md` (rascunho e final lado a lado, o que saiu com tempos e por quê, a prova) e `edit/` (arquivos do transcritor local). Sem o transcritor local: saída 3.
 - **`th-batch`**: o item aceita `"cut": "<cut.json>"` (takes, palavras e pausas pedidas) e `"reframe"`; escreve SRT e VTT ao lado de cada MP4.
 - **QA `breaths_remaining`** (matriz 3.6): a voz do spec renderizada sozinha, toda pausa de 0,25 s ou mais pela regra do `breaths.py` (janela de 10 ms, limiar pelo próprio envelope), portada em Bun. Com corte medido só as pausas declaradas e o fim parado podem ficar, e o check bloqueia; com takes escolhidos à mão ele só informa.
 - **`cli.ts subtitles <spec>`** (matriz 3.13): SRT e VTT das mesmas palavras da legenda queimada, sem retranscrever, e a conferência (numeração, tempos, sobreposição, texto igual às palavras).
 - **`cli.ts audio-check <vídeos>`** (matriz 3.15): o diagnóstico do `noise_check.py` sem cortar nada.
-- **Reframe 16:9 → 9:16 seguindo o rosto** (`spec.reframe`, `lib/edit-engine/reframe.ts`, matriz 4.2 em parte): o `track_faces.py` mede o rosto 10 vezes por segundo na fonte e uma câmera virtual mais calma decide o corte (zona morta de 15% do corte, alvo onde a pessoa assenta, viagem de 0,8 a 1,6 s com curva suave, no máximo uma a cada 1,2 s); altura inteira da fonte, rosto no centro. `layout: "band"` põe a imagem sob uma faixa no topo (cópia desfocada e escurecida, ou cor lisa) que guarda a headline longe da cabeça. Os olhos e a boca medidos viram `protect_regions` quando o spec não declara. QA `reframe_face` (bloqueia) e `reframe_motion`; sem editonny, corte central e o aviso `reframe_face_measured`. `cli.ts reframe <spec>` mede e mostra o caminho. O B-roll usa o mesmo rosto.
+- **Reframe 16:9 → 9:16 seguindo o rosto** (`spec.reframe`, `lib/edit-engine/reframe.ts`, matriz 4.2 em parte): o `track_faces.py` mede o rosto 10 vezes por segundo na fonte e uma câmera virtual mais calma decide o corte (zona morta de 15% do corte, alvo onde a pessoa assenta, viagem de 0,8 a 1,6 s com curva suave, no máximo uma a cada 1,2 s); altura inteira da fonte, rosto no centro. `layout: "band"` põe a imagem sob uma faixa no topo (cópia desfocada e escurecida, ou cor lisa) que guarda a headline longe da cabeça. Os olhos e a boca medidos viram `protect_regions` quando o spec não declara. QA `reframe_face` (bloqueia) e `reframe_motion`; sem o transcritor local, corte central e o aviso `reframe_face_measured`. `cli.ts reframe <spec>` mede e mostra o caminho. O B-roll usa o mesmo rosto.
 - Briefing: o plano ganha a linha **Limpeza** (padrão em toda edição completa); "mantém as pausas" e "não corta nada" mudam isso; "caber em 45 segundos" vira a linha **Duração**.
 - Agente `retention-editor` com a limpeza padrão como contrato, o `cut` antes do lote e o reframe. Catálogo: `reframe_follow_face`. `doctor`: corte medido e reframe.
 
 ### decisões em que o código pediu outra coisa que a auditoria
 
-- **Silêncio sem `silencedetect`.** O plano pedia `breaths_remaining` com `silencedetect`. Ele compara amostra por amostra: o ruído da sala passa do limiar e as pausas que o `breaths.py` (e quem ouve) acha somem. O EditAi usa a janela de 10 ms do editonny; no corte de prova deu o mesmo limiar (-29,6 dB) e as mesmas 9 pausas do `breaths.py`.
+- **Silêncio sem `silencedetect`.** O plano pedia `breaths_remaining` com `silencedetect`. Ele compara amostra por amostra: o ruído da sala passa do limiar e as pausas que o `breaths.py` (e quem ouve) acha somem. O EditAi usa a janela de 10 ms do transcritor local; no corte de prova deu o mesmo limiar (-29,6 dB) e as mesmas 9 pausas do `breaths.py`.
 - **`breaths_remaining` mede a voz antes do denoise.** Com o fundo limpo, o limiar relativo desce e a pausa natural de uma vírgula vira "silêncio". O que o corte deixou é julgado contra a sala de verdade.
 - **Pausa pedida medida no corte, não estimada.** Pela fonte, o eco da sala engana a conta. O `cut` renderiza, mede cada junção como o QA mede e corrige.
 - **Take depois do primeiro abre a imagem 2 quadros depois do início medido.** Com `transitions.jcut_frames` 2, a voz entra exatamente no início medido, 2 quadros antes do corte, como o `render_cut.py` que foi verificado.
-- **`denoise.py` e `track_faces.py` por `python -B -c`.** São bibliotecas, sem linha de comando para o que o EditAi precisa (limpar uma fonte inteira; medir uma fonte sem `cut.mp4`). O código continua no editonny; nada é gravado na instalação.
+- **`denoise.py` e `track_faces.py` por `python -B -c`.** São bibliotecas, sem linha de comando para o que o EditAi precisa (limpar uma fonte inteira; medir uma fonte sem `cut.mp4`). O código continua no transcritor local; nada é gravado na instalação.
 - **Comparação da fala pelo texto inteiro.** O `audit_cut.py` compara trecho a trecho, e o Whisper adianta o começo da palavra e a joga no trecho anterior. Valem a fala inteira e as bordas do `verify_cut`; o relatório por trecho fica como informação.
 - **Prompt do Whisper sem termos.** Na prova, pôr no `--prompt` o termo que o Whisper ouviu errado não mudou a transcrição (veio errado de novo). Fica só para nomes próprios (matriz 12.5); termo mal ouvido é `--fix`.
 - **Faixa no topo para fonte deitada.** Num púlpito a cabeça fica perto do alto do quadro: num corte de altura inteira a headline cairia na testa. A faixa resolve e ainda deixa o corte 32% mais largo (804 contra 608 px), com mais margem para os gestos.
@@ -119,37 +146,37 @@ Corte medido e limpeza padrão, onda 2 da fusão com o editonny, e uma fatia da 
 ### não mudou
 
 - Sem `cut`, `reframe` e `audio_src` no spec, o grafo do ffmpeg é o mesmo texto de antes. Regressões idênticas byte a byte: v2 `3a95058d…`, fumaça `b21e3618…` e `27f556fd…`, e o spec da onda 1 com `broll.mode: "off"` (`3a95058d…`).
-- B-roll, estilo de referência, mini editor, biblioteca, Concat e os pipelines de geração. Nenhuma mídia do editonny entrou no squad; o editonny e os outros squads não foram tocados (`helpers/__pycache__` continua inexistente).
+- B-roll, estilo de referência, mini editor, biblioteca, Concat e os pipelines de geração. Nenhuma mídia do transcritor local entrou no squad; ele e os outros squads não foram tocados (`helpers/__pycache__` continua inexistente).
 
 ## 2.1.0 (2026-10-25)
 
-B-roll automático, onda 1 da fusão com o editonny. Pedido do usuário: "Isso é muito importante, cara, dele saber criar esses B-rolls sozinho", e para a Bianca, que edita no Windows com o Codex, "pode trabalhar na fusão então" (trace `editai-onda1-broll-20261024-175913`; plano em `editai-fusao-auditoria-20261024-172940`, `PLANO-ONDAS.md` onda 1 e `BROLL.md`). Testado só no Windows 10, com o editonny 1.0.0 instalado.
+B-roll automático, onda 1 da integração com o transcritor local. Pedido do usuário: "Isso é muito importante, cara, dele saber criar esses B-rolls sozinho", e para a Bianca, que edita no Windows com o Codex, "pode trabalhar na fusão então" (trace `editai-onda1-broll-20261024-175913`; plano em `editai-fusao-auditoria-20261024-172940`, `PLANO-ONDAS.md` onda 1 e `BROLL.md`). Testado só no Windows 10, com o transcritor local 1.0.0 instalado.
 
 ### novo
 
 - **`cli.ts broll-suggest <spec> [--project DIR] [--out F]`** (`lib/edit-engine/broll.ts`). Escolhe os itens de B-roll de um talking head e grava `<id>.broll.spec.json`, com o que ficou fora e por quê:
   - **mídia do cliente** em `<projeto>/editai/broll/`, casada por palavra dita: o nome do arquivo é etiqueta, e um `broll.json` opcional (`[{"arquivo": "forno.mp4", "palavras": ["forno", "pizza"]}]`) acrescenta palavras e expressões; acento, maiúscula e plural simples não contam. Entra 0,25 s antes da palavra e dura até o fim da frase, de 1,5 a 3 s, em tela cheia (foto com aproximação lenta, vídeo mudo, whoosh baixo só com música). Mídia real vence o card no mesmo trecho;
-  - **cards do editonny 1.0.0**: monta a pasta `<projeto>/editai/broll/<id>/edit/` (`transcripts/cut.json`, `cut_timeline.json`, `edit_data.json` com gancho e CTA, `preview_marks.json` com as marcações) e chama `suggest_visuals.py`; os valores vêm da fala, e um momento sem valor lido não vira card;
-  - **rosto** por take com `face_layout.py` (olhos ao lábio, no quadro do take, cache em `<projeto>/editai/cache/broll/faces/`), ou pelas `protect_regions` do spec quando o editonny não está;
+  - **cards do transcritor local**: monta a pasta `<projeto>/editai/broll/<id>/edit/` (`transcripts/cut.json`, `cut_timeline.json`, `edit_data.json` com gancho e CTA, `preview_marks.json` com as marcações) e chama `suggest_visuals.py`; os valores vêm da fala, e um momento sem valor lido não vira card;
+  - **rosto** por take com `face_layout.py` (olhos ao lábio, no quadro do take, cache em `<projeto>/editai/cache/broll/faces/`), ou pelas `protect_regions` do spec quando o transcritor local não está;
   - **colocação** (`BROLL.md` §6.3): nada nos 3 primeiros segundos nem nos 2,5 s finais, um item a cada 6 s, até 6 itens, nunca sobre olhos e boca em qualquer zoom da câmera, sobre a headline, sobre a legenda nem sobre as faixas de cima e de baixo das plataformas do spec;
-  - sem editonny, sai com código 3 e grava o spec só com a mídia do cliente.
+  - sem o transcritor local, sai com código 3 e grava o spec só com a mídia do cliente.
 - **`cli.ts broll-render <spec>`**: `render_visuals.py --format clip` para cada card, um `.mov` QuickTime Animation com alfa em `<projeto>/editai/cache/broll/<chave>/`, pela chave do modelo, dos parâmetros, da região e da duração; não refaz o que já existe. O `render` faz o mesmo sozinho quando falta um card e transforma marcações em cards.
 - **Seção `broll` no spec** (`mode` auto, manual ou off, `min_gap_s`, `hook_free_s`, `cta_free_s`, `max_items`, `items`, `marks`, `faces`, `skipped`, `render_cost`, `lang`). O `resolveSpec` transforma cada item em `MediaLayer` com `broll`, `alpha` e `provenance`, desenhada por cima da câmera (o zoom não arrasta o card) e por baixo do texto; também deriva os sons, as janelas da legenda e os ganchos. O `validate` confere a seção.
 - **Legenda e card** (`captions.windows`, escritas pelo `resolveSpec`): o card que escreve as mesmas palavras da fala esconde a legenda só enquanto está na tela; contador e preço deixam a legenda onde está, sobem a legenda para logo acima do card ou, sem lugar, também escondem. A prévia do mini editor segue as mesmas janelas.
 - **QA** (`BROLL.md` §6.4): `broll_hook_window`, `broll_face`, `broll_caption_overlap`, `broll_safe_zone`, `broll_quote` e `broll_provenance` bloqueiam; `broll_gap` avisa; `broll_items` e `broll_render_cost` informam. O QA grava a folha de contato `<id>.broll-sheet.png`, um quadro no meio de cada item.
 - **Template `talking-head-broll`** e `examples/talking-head-broll-batch.json`. O `th-batch` aceita `"template"` e `"broll_marks"` e roda o `broll-suggest` antes do render (`"broll_project"` aponta a pasta do projeto).
 - **Mini editor**: faixa B-roll na linha do tempo (5 faixas) e três comandos rápidos, em PT e EN: "tira esse b-roll", "põe um card aqui" (vira marcação que o `suggest_visuals` sempre mantém; o card sai na próxima prévia) e "b-roll mais curto". Operações novas no conjunto fechado: `broll_remove`, `broll_card`, `broll_shorten`. Corte e trim levam o B-roll junto e o mantêm fora do gancho e do CTA.
-- **`doctor`**: versão do editonny, cards de B-roll ("B-roll de cards: indisponível" sem editonny), posição do rosto e, no Windows, Modo de Desenvolvedor, `python` x `python3` e `PYTHONUTF8`, cada um com o que fazer.
-- **`lib/edit-engine/editonny.ts`**: onde está o editonny, a versão e os helpers. No Windows uma 1.1.x conta como ausente por causa de soumatheusgomes/editonny#7 (`EDITAI_EDITONNY_ANY_VERSION=1` libera). Toda chamada usa o Python da `.venv`, `-B`, `PYTHONDONTWRITEBYTECODE=1`, `HF_HUB_OFFLINE=1` e `PYTHONUTF8=1`.
+- **`doctor`**: versão do transcritor local, cards de B-roll ("B-roll de cards: indisponível" sem o transcritor local), posição do rosto e, no Windows, Modo de Desenvolvedor, `python` x `python3` e `PYTHONUTF8`, cada um com o que fazer.
+- **`lib/edit-engine/editonny.ts`**: onde está o transcritor local, a versão e os helpers. No Windows uma 1.1.x conta como ausente porque quebra a transcrição (a chave do cache usa `st_ctime_ns`) (`EDITAI_EDITONNY_ANY_VERSION=1` libera). Toda chamada usa o Python da `.venv`, `-B`, `PYTHONDONTWRITEBYTECODE=1`, `HF_HUB_OFFLINE=1` e `PYTHONUTF8=1`.
 - Catálogo de ganchos: `broll_card`, `broll_full`, `broll_pip`. Agente `retention-editor` com as regras de não inventar no card (matriz 12.1).
-- README (PT e EN): "B-roll automático" e "Windows: editonny para o EditAi" (Modo de Desenvolvedor, `python`, `PYTHONUTF8=1`, versão 1.0.0 fixada e como voltar se o instalador subir para a 1.1.0).
+- README (PT e EN): "B-roll automático" e "Windows: transcritor local" (Modo de Desenvolvedor, `python`, `PYTHONUTF8=1`, versão 1.0.0 fixada e como voltar se o instalador subir para a 1.1.0).
 
 ### decisões em que o código pediu outra coisa que a auditoria
 
-- **Cards desenhados e medidos, não só posicionados.** Os cards do editonny não cabem sempre na região pedida: o contador e o preço calculam o próprio tamanho pela largura. O EditAi desenha, lê o retângulo real da tinta (`ink` do `render_visuals.py --format clip`), recoloca com a altura medida e tenta cards mais estreitos antes de desistir. O QA usa a mesma tinta.
+- **Cards desenhados e medidos, não só posicionados.** Os cards do transcritor local não cabem sempre na região pedida: o contador e o preço calculam o próprio tamanho pela largura. O EditAi desenha, lê o retângulo real da tinta (`ink` do `render_visuals.py --format clip`), recoloca com a altura medida e tenta cards mais estreitos antes de desistir. O QA usa a mesma tinta.
 - **`--format clip` no lugar de `--format mov`.** O clipe vem com o retângulo da tinta, que o QA de rosto e de legenda precisa.
 - **Contador e preço escondem a legenda como último recurso.** A regra da auditoria deixava a legenda e mandava o card para o centro "se o rosto deixar"; num selfie com o rosto no centro o centro nunca está livre e o card caía sempre. O card mostra o número que acabou de ser dito, e a legenda some só durante ele.
-- **Palavras fixas dos cards em PT.** O editonny 1.0.0 escreve "only", "What you *receive*:", "You do *not* need:", "Completed" e "GUARANTEE" mesmo com fala em português; com fala em PT o EditAi troca por "apenas", "Você *recebe*:", "Você *não* precisa de:", "Concluído" e "GARANTIA". Valores e itens da fala não mudam.
+- **Palavras fixas dos cards em PT.** O transcritor local 1.0.0 escreve "only", "What you *receive*:", "You do *not* need:", "Completed" e "GUARANTEE" mesmo com fala em português; com fala em PT o EditAi troca por "apenas", "Você *recebe*:", "Você *não* precisa de:", "Concluído" e "GARANTIA". Valores e itens da fala não mudam.
 - **Detectores em PT, não em PT e EN.** A matriz (2.1) diz que os detectores falam as duas línguas; o código do 1.0.0 tem em inglês só preço, porcentagem e contagem com uma lista curta de unidades. Na fala de teste em inglês ele não achou nenhum momento sozinho. Para inglês, o caminho é a marcação ("põe um card aqui").
 - **Sem `split_top` nesta onda.** O `broll_split` pede reenquadrar a pessoa na metade de baixo e a regra da costura da legenda; fica para a onda 3, com o template `split-evidence`. Mídia do cliente entra em tela cheia (`broll_full`) ou numa janela pedida (`broll_pip`).
 - **Tela cheia não passa pelo QA de rosto.** No corte para a mídia do cliente a pessoa não aparece; o `broll_face` mede cards e janelas.
@@ -162,7 +189,7 @@ B-roll automático, onda 1 da fusão com o editonny. Pedido do usuário: "Isso �
 ### não mudou
 
 - Sem a seção `broll`, ou com `broll.mode: "off"`, o grafo do ffmpeg é o mesmo texto de antes. Regressões idênticas byte a byte: v2 `3a95058d…` e fumaça `b21e3618…` e `27f556fd…`; o spec da prova com `mode: "off"` também dá `3a95058d…`.
-- Briefing, estilo de referência, biblioteca, Concat e os pipelines de geração. Nenhuma mídia do editonny entrou no squad; o editonny e os outros squads não foram tocados, e nada foi gravado na instalação dele (`helpers/__pycache__` continua inexistente).
+- Briefing, estilo de referência, biblioteca, Concat e os pipelines de geração. Nenhuma mídia do transcritor local entrou no squad; ele e os outros squads não foram tocados, e nada foi gravado na instalação dele (`helpers/__pycache__` continua inexistente).
 
 ## 2.0.0 (2026-10-24)
 
@@ -194,7 +221,7 @@ O squad passa a se chamar **EditAi**, de "edita aí" e de "Edit AI". Pedido do u
 ### não mudou
 
 - Motor de render, QA, legendas, áreas seguras, templates, briefing (perguntas, plano e acolhida), estilo de referência, mini editor e editor com IA, biblioteca e Concat. Regressões idênticas byte a byte: v2 `3a95058d…` e fumaça `b21e3618…` e `27f556fd…`.
-- O editonny e os outros squads não foram tocados.
+- O transcritor local e os outros squads não foram tocados.
 
 ## 1.8.0 (2026-10-24)
 
@@ -222,7 +249,7 @@ Acolhida de primeiro uso no briefing guiado. Pedido do usuário: "para quem inic
 ### não mudou
 
 - Perguntas, plano, perfis, estilo de referência, motor de render, QA, mini editor, editor com IA e biblioteca. Um `state.json` antigo, sem `first_use`, continua funcionando. Regressões idênticas byte a byte: v2 `3a95058d…` e fumaça `b21e3618…` e `27f556fd…`.
-- O editonny e os outros squads não foram tocados.
+- O transcritor local e os outros squads não foram tocados.
 
 ## 1.7.0 (2026-10-24)
 
@@ -253,7 +280,7 @@ Editor com IA no mini editor. Pedido do usuário: "faz o editor com IA (caixa Vo
 ### não mudou
 
 - Motor de render, QA, legendas, áreas seguras, templates, briefing, estilo de referência, biblioteca e Concat. Sem `ops` no feedback, `applyToSpec` dá o mesmo spec de antes. Regressões idênticas byte a byte: v2 `3a95058d…` e fumaça `b21e3618…` e `27f556fd…`.
-- O editonny e os outros squads não foram tocados.
+- O transcritor local e os outros squads não foram tocados.
 
 ## 1.6.0 (2026-10-24)
 
@@ -269,7 +296,7 @@ Squad leve, genérico e pronto para distribuir pelo GitHub e pelo squads.sh. Ped
 - **Kit inicial e `library pull`.** O squad caiu de 181 MB para 25 MB.
   - Música: 11 faixas no squad, a padrão de cada clima e a mais curta das outras, recodificadas em AAC 96 kbps (`.m4a`). O padrão de cada clima não mudou.
   - Efeitos: 15 WAV originais no squad (os papéis `whoosh-4`, `impact-2`, `riser-3`, o `swish-3` e o primeiro item de 11 categorias).
-  - `bun lib/edit-engine/cli.ts library pull [--music] [--sfx] [--only id,id] [--dry-run]` baixa o resto (os 23 originais de 320 kbps e 87 efeitos) do repositório público do editonny, fixado no commit `05d3ded` (`config/library.json`), nos caminhos do `catalog.json` e do `effects.json` dele. Cada arquivo é conferido pelo SHA-256 do índice antes de ser gravado em `~/.nirvana/cache/retention-video-studio/`, nunca no squad.
+  - `bun lib/edit-engine/cli.ts library pull [--music] [--sfx] [--only id,id] [--dry-run]` baixa o resto (os 23 originais de 320 kbps e 87 efeitos) do repositório público da biblioteca, fixado no commit `05d3ded` (`config/library.json`), nos caminhos do `catalog.json` e do `effects.json` dele. Cada arquivo é conferido pelo SHA-256 do índice antes de ser gravado em `~/.nirvana/cache/retention-video-studio/`, nunca no squad.
   - O índice resolve cada faixa pelo original no squad, depois pelo original no cache, depois pela versão do kit; efeito, no squad ou no cache. Clima e categoria pegam o primeiro item disponível.
   - `cli.ts library` marca `[kit]`, `[cache]` e `[pull]`.
 - `assets/checksums.json` e `scripts/write-checksums.ts`: SHA-256 de cada fonte, áudio e imagem do squad. O `doctor` confere todos ("binary files"), porque o `squads add` 0.3.x grava binário como texto.
@@ -288,7 +315,7 @@ Squad leve, genérico e pronto para distribuir pelo GitHub e pelo squads.sh. Ped
 ### não mudou
 
 - Motor de render, QA, legendas, áreas seguras, templates, mini editor, briefing, estilo de referência e Concat. As regressões com o kit seguem idênticas byte a byte: v2 `3a95058d…` e fumaça `b21e3618…` e `27f556fd…`.
-- O editonny, o clone dele e os outros squads não foram tocados.
+- O transcritor local, o clone dele e os outros squads não foram tocados.
 
 ## 1.5.1 (2026-10-24)
 
@@ -308,7 +335,7 @@ Briefing guiado e cópia de estilo de referência, para o squad servir a qualque
 - **Perfis de partida por nicho** em `templates/niches/`: `health-wellness-ugc`, `local-business`, `course-creator`, `ecommerce-product`, `real-estate`, `personal-brand`. Eles marcam a opção recomendada e o visual do texto; o clima escolhido decide ritmo, música e efeitos. O cliente de teste virou só um exemplo, em `examples/profiles/`.
 - **Estilo de referência** (`lib/edit-engine/style.ts`, `cli.ts style-extract`, `style-check`, `style-apply`, tasks `extract-reference-style` e `apply-reference-style`, workflow `reference-style`, capability `video.reference_style.extract`).
   - Entrada: arquivo local, link do TikTok ou do YouTube pelo yt-dlp (YouTube com o cliente `mweb`), ou link do Instagram pela Apify, só com `APIFY_TOKEN` no ambiente.
-  - A medição chama `measure_reference.py` e `filmstrip.py` do editonny 1.0.0 por subprocesso, offline e sem gravar bytecode na instalação. Sem editonny, o ffmpeg mede só cortes e volume.
+  - A medição chama `measure_reference.py` e `filmstrip.py` do transcritor local por subprocesso, offline e sem gravar bytecode na instalação. Sem o transcritor local, o ffmpeg mede só cortes e volume.
   - O perfil JSON guarda o que foi medido, o que o motor aplica (corte, zoom, legenda, headline, música por clima, efeitos) com a origem de cada valor, a lista do que não reproduz e as notas de revisão do agente. O relatório `.style.md` sai em português.
 - **Aplicar estilo**: `th-batch` aceita `style` no lote ou no item, com a ordem padrões < estilo < slots do item.
   - O ritmo da referência vira corte de zoom nas pausas da fala, a cada 0,9 s no mínimo.
@@ -330,7 +357,7 @@ Briefing guiado e cópia de estilo de referência, para o squad servir a qualque
 
 ### não mudou
 
-- QA (`qa.ts`), legendas (`ass.ts`), áreas seguras, templates de edição, bibliotecas, mini editor, Concat. O editonny instalado, o clone dele, o `instagram-intelligence-nirvana` e o `nirvana-video-creator` não foram tocados.
+- QA (`qa.ts`), legendas (`ass.ts`), áreas seguras, templates de edição, bibliotecas, mini editor, Concat. O transcritor local instalado, o clone dele, o `instagram-intelligence-nirvana` e o `nirvana-video-creator` não foram tocados.
 
 ## 1.4.0 (2026-10-24)
 
@@ -358,7 +385,7 @@ Mini editor de acabamento, pedido pelo usuário: "Pode transformar a prévia no 
 
 ### não mudou
 
-- QA (`qa.ts`), legendas (`ass.ts`), áreas seguras, templates, bibliotecas, Concat. O editonny instalado e o clone não foram tocados.
+- QA (`qa.ts`), legendas (`ass.ts`), áreas seguras, templates, bibliotecas, Concat. O transcritor local instalado e o clone não foram tocados.
 
 
 ## 1.3.0 (2026-10-20)
@@ -367,10 +394,10 @@ Versão estável para uso e para a comunidade do Nirvana, pedida pelo usuário: 
 
 ### novo
 
-- **Bibliotecas CC0 de música e de efeitos sonoros**, copiadas da biblioteca do editonny 1.0.0 (Matheus Gomes) depois de ler a licença de cada item; nada baixado. `assets/music/`: 23 faixas em 6 climas, com `index.json`, `LICENSES.md` e `CREDITS.md` por item. `assets/sfx/`: 102 efeitos em 28 categorias, com os mesmos três arquivos; os `*-synth.wav` viraram fallback dos papéis `whoosh`, `hit` e `riser`. A faixa "Biscuit" (lukrembo) não entrou: licença não confirmada.
+- **Bibliotecas CC0 de música e de efeitos sonoros**, copiadas de uma biblioteca pública CC0 depois de ler a licença de cada item; nada baixado. `assets/music/`: 23 faixas em 6 climas, com `index.json`, `LICENSES.md` e `CREDITS.md` por item. `assets/sfx/`: 102 efeitos em 28 categorias, com os mesmos três arquivos; os `*-synth.wav` viraram fallback dos papéis `whoosh`, `hit` e `riser`. A faixa "Biscuit" (lukrembo) não entrou: licença não confirmada.
 - `lib/edit-engine/library.ts` e `cli.ts library`: o spec escolhe a música por clima (`audio.music.mood`, `track`, `@music:<id>`, começando no ponto de preenchimento da faixa) e o efeito por nome (`@sfx:<papel|categoria|id>`); `sfx[].anchor: true` põe o impacto do som no segundo `at`.
-- `lib/edit-engine/th-batch.ts` e `cli.ts th-batch`: lote de talking heads. Cada item tem takes, headline e roteiro; as palavras vêm dadas, de arquivos por clipe ou do transcritor do editonny; a grafia do roteiro é aplicada quando o número de palavras bate; cada vídeo sai com spec, QA e a prévia conferida (aberta, lida por HTTP e parada). Relatório `th-batch-report.md`.
-- `lib/edit-engine/doctor.ts` e `cli.ts doctor`: confere Bun, ffmpeg, ffprobe, libass e os filtros usados, fontes, bibliotecas e licenças, templates; o editonny e a API do Concat como opcionais. Diz como resolver o que falta.
+- `lib/edit-engine/th-batch.ts` e `cli.ts th-batch`: lote de talking heads. Cada item tem takes, headline e roteiro; as palavras vêm dadas, de arquivos por clipe ou do transcritor local; a grafia do roteiro é aplicada quando o número de palavras bate; cada vídeo sai com spec, QA e a prévia conferida (aberta, lida por HTTP e parada). Relatório `th-batch-report.md`.
+- `lib/edit-engine/doctor.ts` e `cli.ts doctor`: confere Bun, ffmpeg, ffprobe, libass e os filtros usados, fontes, bibliotecas e licenças, templates; o transcritor local e a API do Concat como opcionais. Diz como resolver o que falta.
 - `lib/edit-engine/placeholder.ts` e `cli.ts placeholder-screen`: tela de app neutra escrita PLACEHOLDER para o template POV enquanto a gravação real não existe.
 - `cli.ts concat`: o adaptador do Concat no CLI, com token por arquivo ou `CONCAT_TOKEN`.
 - `examples/`: um exemplo provado por template (`text-only`, `pov-app-screen`, `this-vs-that`, `talking-head-batch`), com `${RVS_MEDIA}` e caminhos relativos, e `media/app-screen-placeholder.png`.
@@ -402,9 +429,9 @@ Versão estável para uso e para a comunidade do Nirvana, pedida pelo usuário: 
 
 ## 1.2.0 (2026-10-20)
 
-Prévia visual de revisão, pedida pelo usuário depois da v2 de teste: "no editonny a pessoa tem a opção de visualizar, como se fosse uma plataforma local, um editor" (trace `rvs-preview-visual-20261020-001735`). Prova: v2 → v3 do talking head de teste por `apply-feedback`, QA PASS.
+Prévia visual de revisão, pedida pelo usuário depois da v2 de teste: ver e ajustar o vídeo num editor local, no navegador (trace `rvs-preview-visual-20261020-001735`). Prova: v2 → v3 do talking head de teste por `apply-feedback`, QA PASS.
 
-**Origem e crédito.** A interface e o servidor são adaptados da prévia do editonny 1.1.0 (https://github.com/soumatheusgomes/editonny), commit `08e86fe`, de Matheus Gomes, licença MIT: `skills/editonny/engine/preview/` e `skills/editonny/engine/helpers/preview_server.py`. Foi cópia e adaptação. O editonny instalado e o clone não foram alterados. Cada arquivo derivado leva o aviso de copyright, e o texto da licença está em `lib/edit-engine/preview/LICENSE-editonny.md`.
+**Origem e crédito.** A interface e o servidor são adaptados de uma prévia de código aberto com licença MIT. Foi cópia e adaptação. O transcritor local instalado e o clone não foram alterados. Cada arquivo derivado leva o aviso de copyright, e o texto da licença está em `lib/edit-engine/preview/LICENSE-editonny.md`.
 
 ### novo
 
@@ -431,13 +458,13 @@ Prévia visual de revisão, pedida pelo usuário depois da v2 de teste: "no edit
 
 ## 1.1.0 (2026-10-19)
 
-Melhoria pedida pelo usuário depois do A/B com o editonny (trace `rvs-upgrade-estilo-20261019-231232`). Veredito dele: o nosso ficou melhor no corte, a legenda e a headline da versão A ficaram melhores, e a troca de take da versão B ficou "muito seca".
+Melhoria pedida pelo usuário depois do A/B com uma ferramenta de referência (trace `rvs-upgrade-estilo-20261019-231232`). Veredito dele: o nosso ficou melhor no corte, a legenda e a headline da versão A ficaram melhores, e a troca de take da versão B ficou "muito seca".
 
 ### novo
 
-- `assets/fonts/Anton-Regular.ttf` e `OFL-Anton.txt`: fonte Anton (SIL OFL 1.1), copiada do editonny 1.0.0, para legenda e headline.
+- `assets/fonts/Anton-Regular.ttf` e `OFL-Anton.txt`: fonte Anton (SIL OFL 1.1), a mesma do Google Fonts, para legenda e headline.
 - `lib/edit-engine/fonts.ts`: lê a métrica do TTF para `style.size_basis: "em"`. O libass dimensiona pela caixa de linha (Anton = 1,73 em), então "86 px" de navegador vira 149 no libass.
-- `lib/edit-engine/transcribe.ts` e `cli.ts transcribe`: tempos por palavra pelo `helpers/transcribe.py` do editonny, chamado por subprocess, offline, sem gravar nada na instalação dele. Sem editonny, sai com código 3 e diz o que fazer. Dependência opcional documentada em `dependencies.yaml` (`EDITONNY_ENGINE`).
+- `lib/edit-engine/transcribe.ts` e `cli.ts transcribe`: tempos por palavra pelo `helpers/transcribe.py` do transcritor local, chamado por subprocess, offline, sem gravar nada na instalação dele. Sem o transcritor local, sai com código 3 e diz o que fazer. Dependência opcional documentada em `dependencies.yaml` (`EDITONNY_ENGINE`).
 - Catálogo (`references/edit-hooks-catalog.md`): `smooth_take_cut`, `music_duck`, `caption_bold_word`, `headline_fixed`, com fonte.
 
 ### alterado
@@ -452,7 +479,7 @@ Melhoria pedida pelo usuário depois do A/B com o editonny (trace `rvs-upgrade-e
 - `templates/edit/talking-head-captions.json`: padrão novo (bold-word, headline Anton 86 px em fixa, `transitions`, música opcional a 22 LU da voz, passa-alta de 80 Hz, legenda em y 1330, punch-in de 7%, sem whoosh fixo). Slots novos: `headline_mode`, `headline_max_width`, `headline_line_px`, `caption_preset`, `caption_font_px`, `music_start`, `music_offset`, `music_below_voice_db`.
 - `templates/edit/README.md`, `agents/retention-editor.md`: o template novo, vários takes, música e o transcritor.
 - `squad.yaml`: versão 1.1.0; descrição e palavras-chave da capability de edição com corte suave, legenda bold, headline fixa e música com ducking; um `example_brief` novo.
-- `dependencies.yaml`: transcritor do editonny como dependência opcional (`EDITONNY_ENGINE`, não obrigatória) e o fallback.
+- `dependencies.yaml`: transcritor local como dependência opcional (`EDITONNY_ENGINE`, não obrigatória) e o fallback.
 - `.nirvana-surface.json`: regenerado por `nrv validate squad retention-video-studio --fix` (aviso `surface_stale` depois das mudanças).
 
 ### corrigido

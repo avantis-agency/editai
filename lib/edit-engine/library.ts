@@ -1,4 +1,4 @@
-// Music and sound-effect libraries of the squad, CC0 items from editonny's library with
+// Music and sound-effect libraries of the squad, CC0 items from a public effects library with
 // per-item license records. A spec picks them by name instead of by path. Bun only.
 //   music: { "mood": "calm" }                 first available track of the mood (deterministic)
 //          { "mood": "calm", "track": "calm-ghosts" } or { "path": "@music:calm-ghosts" }

@@ -7,10 +7,10 @@
 //   bun lib/edit-engine/cli.ts style-extract <video|url> --name <name> [--project DIR]
 //   bun lib/edit-engine/cli.ts style-apply <style.json> <th-batch.json> [--review]
 //
-// Measurement: editonny's helpers/measure_reference.py (and filmstrip.py for
+// Measurement: the local transcriber's helpers/measure_reference.py (and filmstrip.py for
 // the first 3 s), run as a subprocess with the engine's own .venv, offline
 // (HF_HUB_OFFLINE=1) and without writing bytecode into the install
-// (PYTHONDONTWRITEBYTECODE=1). Nothing of editonny is copied. Without editonny the
+// (PYTHONDONTWRITEBYTECODE=1). Nothing of it is copied. Without it the
 // fallback measures only cuts and loudness with ffmpeg and says so.
 // Download (links only): yt-dlp for TikTok and YouTube (YouTube with the mweb
 // player client), Apify for Instagram only when APIFY_TOKEN is in the
@@ -108,7 +108,7 @@ export async function fetchReference(input: string, dir: string): Promise<{ file
   return { file, kind };
 }
 
-/** editonny's measure_reference.py (plus a filmstrip of the first 3 s), or the ffmpeg fallback. */
+/** measure_reference.py of the local transcriber (plus a filmstrip of the first 3 s), or the ffmpeg fallback. */
 export function measure(video: string, outDir: string): { rules: any; by: string; notes: string[] } {
   mkdirSync(outDir, { recursive: true });
   const engine = editonnyEngine();
@@ -120,10 +120,10 @@ export function measure(video: string, outDir: string): { rules: any; by: string
       writeFileSync(join(outDir, "measure.log"), p.stdout.toString() + p.stderr.toString());
       const fs = Bun.spawnSync([enginePython(engine), join(engine, "helpers", "filmstrip.py"), video, "0", "3", "--output", join(outDir, "hook-filmstrip.jpg"), "--fps", "6"], { cwd: outDir, env: pyEnv(), stdout: "pipe", stderr: "pipe" });
       if (fs.exitCode !== 0) notes.push("filmstrip.py failed; the contact sheets are still there");
-      return { rules: JSON.parse(readFileSync(rulesFile, "utf8")), by: "editonny measure_reference.py (subprocess)", notes };
+      return { rules: JSON.parse(readFileSync(rulesFile, "utf8")), by: "measure_reference.py do transcritor local (subprocess)", notes };
     }
     notes.push(`measure_reference.py failed (${p.exitCode}): ${p.stderr.toString().trim().split("\n").slice(-2).join(" | ")}; using the ffmpeg fallback`);
-  } else notes.push("editonny not found: ffmpeg fallback measures cuts and loudness only");
+  } else notes.push("local transcriber not installed (cli.ts setup): ffmpeg fallback measures cuts and loudness only");
   return { rules: ffmpegFallback(video), by: "ffmpeg fallback (cuts and loudness only)", notes };
 }
 
@@ -198,7 +198,7 @@ export function profileFromRules(rules: any, src: StyleProfile["source"], name: 
   origin["captions.preset"] = vision ? "estimated" : "uncertain";
   origin["captions.y"] = capBand ? "measured" : "default";
   origin["captions.emphasis_color"] = vision ? "estimated" : "uncertain";
-  if (!vision && cap.backend) nr.push("Leitura das palavras na tela (caixa alta, palavras por linha, cor do texto): sem o Apple Vision (só no macOS), o editonny acha a forma do texto mas não lê as letras. Esses campos ficam como estimativa e o agente confere na folha de contato.");
+  if (!vision && cap.backend) nr.push("Leitura das palavras na tela (caixa alta, palavras por linha, cor do texto): sem o Apple Vision (só no macOS), o transcritor local acha a forma do texto mas não lê as letras. Esses campos ficam como estimativa e o agente confere na folha de contato.");
 
   // sound
   const mus = rules.audio?.music ?? {};
@@ -275,7 +275,7 @@ export function styleReport(p: StyleProfile): string {
   const o = (k: string) => (p.origin[k] ? ` _(${({ measured: "medido", estimated: "estimado", default: "padrão", reviewed: "revisado", uncertain: "incerto" } as any)[p.origin[k]]})_` : "");
   return [
     `# Perfil de estilo: ${p.name}`, "",
-    `Referência: \`${basename(p.source.file)}\` (${p.source.kind}, ${pt(p.source.duration_s)} s, ${p.source.width}x${p.source.height}), sha256 \`${p.source.sha256.slice(0, 12)}…\`. Medido por ${p.measured_by}. Medições, folhas de contato e o guia do editonny: \`${p.measurements_dir}\`.`, "",
+    `Referência: \`${basename(p.source.file)}\` (${p.source.kind}, ${pt(p.source.duration_s)} s, ${p.source.width}x${p.source.height}), sha256 \`${p.source.sha256.slice(0, 12)}…\`. Medido por ${p.measured_by}. Medições, folhas de contato e o guia do medidor: \`${p.measurements_dir}\`.`, "",
     "Só a linguagem de edição entra no perfil. Fala, música, marca, logo, pessoas e promessas da referência ficam de fora.", "",
     "## O que o motor vai aplicar", "",
     `- Ritmo: ${m.pacing ? `${m.pacing.cuts_per_minute} cortes por minuto, ${pt(m.pacing.mean_shot_s, 2)} s por plano na referência` : "não medido"}; ${a.cut.zoom_cut_every_s ? `corte de zoom a cada ~${pt(a.cut.zoom_cut_every_s)} s nas pausas da fala` : "sem cortes extras"}${o("cut.zoom_cut_every_s")}.`,

@@ -2,7 +2,7 @@
 
 CC0 1.0 (Freesound): atribuição não exigida; autor e fonte mantidos por rastreabilidade. / Attribution not required; author and source kept for provenance.
 
-Todos os efeitos abaixo seguem creditados, estejam no kit inicial ou só no `library pull`. / Every effect below stays credited, whether it ships in the starter kit or comes with `library pull`. Seleção: editonny, de Matheus Gomes (MIT). / Selection: editonny by Matheus Gomes (MIT).
+Todos os efeitos abaixo seguem creditados, estejam no kit inicial ou só no `library pull`. / Every effect below stays credited, whether it ships in the starter kit or comes with `library pull`.
 
 - `cash-register-1`: "Cash Register Purchase", by Zott820. https://freesound.org/people/Zott820/sounds/209578/
 - `cash-register-2`: "Cash Register Fake.wav", by CapsLok. https://freesound.org/people/CapsLok/sounds/184438/
@@ -107,6 +107,6 @@ Todos os efeitos abaixo seguem creditados, estejam no kit inicial ou só no `lib
 - `soft-error-3`: "Error Signal 2", by Breviceps. https://freesound.org/people/Breviceps/sounds/445978/
 - `soft-error-4`: "Sci-fi Warning Beep", by JapanYoshiTheGamer. https://freesound.org/people/JapanYoshiTheGamer/sounds/361247/
 
-Seleção, recorte e âncoras do editonny 1.0.0 (https://github.com/soumatheusgomes/editonny), de Matheus Gomes. / Selection, trims and anchors by editonny 1.0.0 (Matheus Gomes).
+Seleção, recorte e âncoras: biblioteca de efeitos CC0 de origem (`config/library.json`). / Selection, trims and anchors: the source CC0 effects library (`config/library.json`).
 
 `whoosh-synth.wav`, `hit-synth.wav`, `riser-synth.wav`: sintetizados pelo squad (ffmpeg), sem terceiros. / synthesized by this squad.

@@ -7,10 +7,10 @@ import { ffmpeg } from "./measure.ts";
 import { SQUAD_ROOT } from "./spec.ts";
 
 export const SYNTH = {
-  // pink noise, sin^2 swell over 0.6 s, band-limited, phased: a soft whoosh peaking at 0.3 s
+  // pink noise (fixed seed, so the file is the same on every run), sin^2 swell over 0.6 s, band-limited, phased: a soft whoosh peaking at 0.3 s
   "whoosh-synth.wav": {
     peak_at: 0.3, duration: 0.6,
-    args: ["-f", "lavfi", "-i", "anoisesrc=d=0.6:c=pink:r=48000:a=0.9",
+    args: ["-f", "lavfi", "-i", "anoisesrc=d=0.6:c=pink:r=48000:a=0.9:seed=1",
       "-af", "aeval='val(0)*pow(sin(PI*t/0.6),2)':c=same,highpass=f=350,lowpass=f=4200,aphaser=type=t:speed=1.6:decay=0.5,pan=stereo|c0=c0|c1=c0,volume=14dB"],
   },
   // falling 60->30 Hz sine with fast decay plus a 15 ms noise click: an impact for zoom punches
@@ -27,12 +27,13 @@ export const SYNTH = {
   },
 } as const;
 
-export function synthAll(dir = join(SQUAD_ROOT, "assets", "sfx")): Record<string, { file: string; peak_at: number; duration: number }> {
+/** Writes the synthesized effects into dir (default assets/sfx); `only` limits it to some file names (setup repairs one). */
+export function synthAll(dir = join(SQUAD_ROOT, "assets", "sfx"), only?: string[]): Record<string, { file: string; peak_at: number; duration: number }> {
   mkdirSync(dir, { recursive: true });
   const manifest: Record<string, { file: string; peak_at: number; duration: number }> = {};
   for (const [name, s] of Object.entries(SYNTH)) {
     const file = join(dir, name);
-    ffmpeg([...s.args, "-c:a", "pcm_s16le", file]);
+    if (!only || only.includes(name)) ffmpeg([...s.args, "-c:a", "pcm_s16le", file]);
     manifest[name] = { file: name, peak_at: s.peak_at, duration: s.duration };
   }
   writeFileSync(join(dir, "sfx-manifest.json"), JSON.stringify({ provisional: true, generated_by: "lib/edit-engine/sfx-synth.ts", sounds: manifest }, null, 2));

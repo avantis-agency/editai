@@ -257,7 +257,7 @@ export function captionChecks(s: EditSpec, groups: { text: string; at: number; b
       out.push({ id: "caption_face", blocking: true, pass: over.length === 0,
         detail: over.length ? `${over.length} palavra(s) sobre o rosto: ${over.slice(0, 4).map(({ g }) => `"${g.text}" ${clock(g.at)} s`).join(", ")}`
           : `nenhuma palavra sobre o rosto medido no mesmo instante (${near.reduce((a, x) => a + x.f.length, 0)} comparações, ${faces.length} amostras)`,
-        tool: "ffmpeg bbox on a text mask + editonny track_faces (10 Hz)" });
+        tool: "ffmpeg bbox on a text mask + track_faces (10 Hz) of the local transcriber" });
     }
   }
   return out;

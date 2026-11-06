@@ -6,14 +6,14 @@
 //   bun lib/edit-engine/cli.ts from-template <template> <slots.json> <out.spec.json>
 //   bun lib/edit-engine/cli.ts sfx-synth [dir]                       regenerate the provisional SFX
 //   bun lib/edit-engine/cli.ts validate <spec.json>                  structural check only
-//   bun lib/edit-engine/cli.ts transcribe <video> <out.json> [lang] [--hesitations] [--prompt "..."]  optional local word timings (editonny faster-whisper); --hesitations keeps "é…", "ãh", "hum"
-//   bun lib/edit-engine/cli.ts broll-suggest <spec.json> [--project DIR] [--out F]   automatic B-roll: client media by spoken word + editonny cards (exit 3: no editonny, media only)
-//   bun lib/edit-engine/cli.ts broll-render <spec.json> [--project DIR] [--out F]    draw the cards (editonny render_visuals) into the project cache
+//   bun lib/edit-engine/cli.ts transcribe <video> <out.json> [lang] [--hesitations] [--prompt "..."]  optional local word timings (local transcriber, faster-whisper); --hesitations keeps "é…", "ãh", "hum"
+//   bun lib/edit-engine/cli.ts broll-suggest <spec.json> [--project DIR] [--out F]   automatic B-roll: client media by spoken word + animated cards (exit 3: no local transcriber, media only)
+//   bun lib/edit-engine/cli.ts broll-render <spec.json> [--project DIR] [--out F]    draw the cards (render_visuals of the local transcriber) into the project cache
 //   bun lib/edit-engine/cli.ts cut <folder|video...> [--project DIR] [--name N] [--lang pt] [--script F] [--fix "a=b"] [--plan F] [--pace tight|natural|reverent] [--fit N] [--denoise off|auto|light|strong] [--no-audit]
-//                                                                    measured cut + standard cleanup (editonny, exit 3 without it; 4 = does not fit N s)
+//                                                                    measured cut + standard cleanup (local transcriber, exit 3 without it; 4 = does not fit N s)
 //   bun lib/edit-engine/cli.ts cut <video...> --continuous [--project DIR] [--script F] [--fix "a=b"] [--denoise off|auto|light] [--hesitations]
 //                                                                    no cuts (cut "none": sermon, service): sources whole, measured caption words, optional denoise
-//   bun lib/edit-engine/cli.ts audio-check <video...> [--project DIR]  noise, clipping and echo before editing (editonny noise_check)
+//   bun lib/edit-engine/cli.ts audio-check <video...> [--project DIR]  noise, clipping and echo before editing (noise_check of the local transcriber)
 //   bun lib/edit-engine/cli.ts subtitles <spec.json> [--out-dir DIR]   SRT + VTT from the caption words, checked
 //   bun lib/edit-engine/cli.ts reframe <spec.json> [--project DIR] [--out F]   measure the face path of wider sources (spec.reframe follow-face)
 //   bun lib/edit-engine/cli.ts preview <spec.json> [--video out.mp4] [--port 4840] [--open] [--final-name "Nome"] [--downloads DIR]   mini editor on 127.0.0.1
@@ -27,6 +27,7 @@
 //   bun lib/edit-engine/cli.ts library [music|sfx]                   list the CC0 music moods and sound effects ([kit], [cache], [pull])
 //   bun lib/edit-engine/cli.ts library pull [--music] [--sfx] [--only id,id] [--dry-run]   download the rest of the library (sha256 checked) to the cache, never into the squad
 //   bun lib/edit-engine/cli.ts placeholder-screen <out.png> [label]  neutral app screen labelled PLACEHOLDER (POV template)
+//   bun lib/edit-engine/cli.ts setup [--no-transcriber] [--no-model]  first step after installing: repair damaged binaries, prepare the local transcriber, run doctor
 //   bun lib/edit-engine/cli.ts doctor                                check ffmpeg, libass, fonts, libraries; say how to fix
 //   bun lib/edit-engine/cli.ts brief <input.json> [--project DIR] [--format ask|list]          guided briefing: questions for what is missing
 //   bun lib/edit-engine/cli.ts brief <state.json> --answers "1=2,2=1" | --answers-json F       answers -> suggested plan ("Posso editar?")
@@ -51,6 +52,7 @@ import { concatProjectName, concatToken, describe, toConcat } from "./concat.ts"
 import { listLibrary, pullLibrary } from "./library.ts";
 import { placeholderScreen } from "./placeholder.ts";
 import { doctor, printDoctor } from "./doctor.ts";
+import { setup } from "./setup.ts";
 import { answerBrief, askUserQuestion, confirmBrief, isState, loadNiches, numberedList, startBrief, type BriefState } from "./briefing.ts";
 import { extractStyle, loadStyle, styleReport } from "./style.ts";
 import { APP_DIR, appRoots, projectDir } from "./project.ts";
@@ -130,7 +132,7 @@ if (cmd === "agent-inbox" || cmd === "edit-op" || cmd === "agent-reply") {
   } else {
     if (o.project) spec.broll = { ...(spec.broll ?? { mode: "auto", items: [] }), project: projectDir(o.project) };
     const notes = materializeBroll(spec, join(dirname(out), ".editai-broll-cache"));
-    if (notes.some((n) => /fora do vídeo|sem editonny/.test(n))) code = 3;
+    if (notes.some((n) => /fora do vídeo|sem o transcritor local/.test(n))) code = 3;
   }
   const b = spec.broll!;
   writeFileSync(out, JSON.stringify(spec, null, 2));
@@ -286,6 +288,9 @@ if (cmd === "agent-inbox" || cmd === "edit-op" || cmd === "agent-reply") {
   for (const f of r.failed) console.log(`  ERRO  ${f.id}: ${f.reason}`);
   if (!o.dryRun && !r.failed.length) console.log(`pronto: ${r.done.length} baixado(s); o kit continua valendo para o que não foi baixado`);
   process.exit(r.failed.length ? 1 : 0);
+} else if (cmd === "setup") {
+  const o = { transcriber: flag("--no-transcriber") === undefined, model: flag("--no-model") === undefined };
+  process.exit(await setup(o));
 } else if (cmd === "doctor") {
   const r = await doctor();
   console.log(printDoctor(r));

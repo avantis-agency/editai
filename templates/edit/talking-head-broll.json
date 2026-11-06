@@ -1,7 +1,7 @@
 {
   "id": "talking-head-broll",
   "name": "Rosto falando com legenda e B-roll automático",
-  "summary": "The talking-head-captions edit (fixed headline, bold-word captions, J-cut takes, music ducked under the voice, -14 LUFS) with automatic B-roll switched on: cli.ts broll-suggest fills broll.items from the speech (the person's own media in <project>/editai/broll/ matched by a spoken word, then the installed editonny 1.0.0 cards for prices, counts, lists, steps, offers, turns and comment invitations), cli.ts broll-render draws the cards, and the render puts them above the camera and under the text. Nothing in the first 3 s or the last 2.5 s, at most one item every 6 s, never over eyes and mouth, the headline or the captions. Values come from the speech, never from a template example. Without editonny only the client media enters.",
+  "summary": "The talking-head-captions edit (fixed headline, bold-word captions, J-cut takes, music ducked under the voice, -14 LUFS) with automatic B-roll switched on: cli.ts broll-suggest fills broll.items from the speech (the person's own media in <project>/editai/broll/ matched by a spoken word, then the local transcriber's cards for prices, counts, lists, steps, offers, turns and comment invitations), cli.ts broll-render draws the cards, and the render puts them above the camera and under the text. Nothing in the first 3 s or the last 2.5 s, at most one item every 6 s, never over eyes and mouth, the headline or the captions. Values come from the speech, never from a template example. Without the local transcriber only the client media enters.",
   "slots": {
     "id": {
       "type": "string",

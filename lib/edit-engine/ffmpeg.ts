@@ -70,7 +70,7 @@ const stageOf = (o: RenderOptions) => o.onStage ?? (() => {});
 
 /**
  * One B-roll layer over the camera output (2.1.0). Cards: QuickTime Animation with alpha, placed frame-exact
- * like editonny's render.py (settb, setpts=N+start, overlay format=auto). Inserts: the person's image (slow push)
+ * like the card helper's render.py (settb, setpts=N+start, overlay format=auto). Inserts: the person's image (slow push)
  * or video (muted), cover-fitted to its rect. k scales positions for the draft render. Returns the next input index.
  */
 function brollLayer(l: MediaLayer, k: number, input: number, below: string, outLabel: string, args: string[], graph: string[], fps: number, scale: number): number {
@@ -208,9 +208,9 @@ export async function render(spec: EditSpec, outMp4: string, opts: RenderOptions
   const t0 = performance.now();
   const out = resolve(outMp4);
   const outDir = dirname(out);
-  // B-roll: cards without a current clip are drawn (editonny), marks become cards; nothing when absent or "off"
+  // B-roll: cards without a current clip are drawn (local transcriber), marks become cards; nothing when absent or "off"
   if (spec.broll && spec.broll.mode !== "off") { stageOf(opts)("broll"); materializeBroll(spec, join(outDir, ".editai-broll-cache")); }
-  // reframe (2.2.0): the face path of each wider source (editonny track_faces), cached; nothing when absent or "off"
+  // reframe (2.2.0): the face path of each wider source (track_faces of the local transcriber), cached; nothing when absent or "off"
   if (spec.reframe && spec.reframe.mode !== "off") { stageOf(opts)("reframe"); materializeReframe(spec, join(outDir, ".editai-reframe-cache")); }
   assertValid(spec);
   // horizontal canvas (2.3.0): the measured face becomes the region text must not cover (nothing on a 9:16 canvas)

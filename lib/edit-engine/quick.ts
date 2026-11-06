@@ -71,7 +71,7 @@ export const QUICK_HELP: { say: string; does: string }[] = [
   { say: "tira o whoosh · põe o whoosh", does: "whoosh nas trocas de take" },
   { say: "zoom aqui", does: "zoom no cursor (com um trecho selecionado: punch-in no trecho)" },
   { say: "tira esse b-roll", does: "com o cursor no B-roll (card ou mídia do cliente): tira ele do vídeo" },
-  { say: "põe um card aqui", does: "pede um card animado no cursor, montado com a frase dita ali (precisa do editonny)" },
+  { say: "põe um card aqui", does: "pede um card animado no cursor, montado com a frase dita ali (precisa do transcritor local)" },
   { say: "b-roll mais curto", does: "o B-roll no cursor termina meio segundo antes (nunca menos de 1,5 s)" },
   { say: "desfaz", does: "desfaz o último pedido feito" },
 ];

@@ -1,7 +1,7 @@
 {
   "profile_version": 1,
-  "client": "Serena (exemplo)",
-  "note": "Example only, never a default: the client profile the guided briefing would save after the Serena v2 talking head (bold-word captions, fixed headline, chill-beat music 22 LU under the voice, 100/107% zoom on the take cuts, very low whoosh on clip changes). Real profiles live in the user's project at editai/profiles/<client>.json.",
+  "client": "Bem-estar (exemplo)",
+  "note": "Example only, never a default: the client profile the guided briefing would save for a health and wellness talking head (bold-word captions, fixed headline, chill-beat music 22 LU under the voice, 100/107% zoom on the take cuts, very low whoosh on clip changes). Real profiles live in the user's project at editai/profiles/<client>.json.",
   "niche": "health-wellness-ugc",
   "known": { "destination": "reels_tiktok", "format": "talking_head", "mood": "calm", "captions": true, "headline": true },
   "reference_style": null,

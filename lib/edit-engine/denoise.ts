@@ -1,14 +1,14 @@
-// Voice cleanup and audio diagnosis through the installed editonny 1.0.0 (EditAi 2.2.0, wave 2). Bun only.
+// Voice cleanup and audio diagnosis through the local transcriber, pinned 1.0.0 (EditAi 2.2.0). Bun only.
 //
 // Diagnosis (noise_check.py): background noise in the pauses against the speech level (SNR), clipping
-// and echo, with editonny's recommendation (off >= 30 dB, light >= 20 dB, strong below). Metrics are
+// and echo, with the local transcriber's recommendation (off >= 30 dB, light >= 20 dB, strong below). Metrics are
 // indicators: listen to the reported moments before calling a defect.
 // Denoise (denoise.py, a library with no CLI, driven here through `python -B -c`): high-pass 80 Hz and
 // afftdn with a noise profile sampled from the source's own pauses; light = nr 10, strong = nr 20. The
-// whole source track is cleaned into a 48 kHz float WAV with the same length and sync (editonny's
+// whole source track is cleaned into a 48 kHz float WAV with the same length and sync (the local transcriber's
 // self-test measures the filter delay and the graph trims it), cached in <project>/editai/cache/denoise/.
 // The take keeps its picture and takes the audio from that WAV (MediaLayer.audio_src). Nothing is
-// written into the editonny install.
+// written into the transcriber's install.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
@@ -71,11 +71,11 @@ print(json.dumps({"ok": True, "applied": applied, "profile": prof.as_dict(), "sa
 
 export interface DenoiseResult { ok: boolean; wav?: string; applied?: DenoiseMode; reason?: string; report?: any }
 
-/** Cleans one source's voice into a WAV (cached by source, mode and editonny version). */
+/** Cleans one source's voice into a WAV (cached by source, mode and transcriber version). */
 export function denoiseSource(src: string, mode: DenoiseMode, editDir: string, cacheRoot: string): DenoiseResult {
   if (mode === "off") return { ok: false, reason: "off" };
   const st = editonnyStatus();
-  if (!st.usable || !st.engine || !st.python) return { ok: false, reason: st.reason || "editonny indisponível" };
+  if (!st.usable || !st.engine || !st.python) return { ok: false, reason: st.reason || "transcritor local indisponível" };
   const s = statSync(src);
   const key = createHash("sha1").update(JSON.stringify([resolve(src), s.size, s.mtimeMs, mode, st.version, 1])).digest("hex").slice(0, 16);
   const dir = join(cacheRoot, key);

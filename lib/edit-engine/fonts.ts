@@ -1,6 +1,6 @@
 // Font metrics for `style.size_basis: "em"`. libass sizes a font by its line
 // box (OS/2 winAscent + winDescent), CSS by its em square: Anton's line box is
-// 1.73 em, so "86 px" in a browser (the editonny headline) is 149 px in libass.
+// 1.73 em, so "86 px" in a browser (a typical web headline) is 149 px in libass.
 // With size_basis "em", font_px means the CSS size and is converted here. Bun only.
 // User fonts (2.3.0): a font the person supplied (spec.fonts: a folder such as <project>/fonts, or files),
 // never copied into the squad. Its family comes from the file's own name table; the render copies it into

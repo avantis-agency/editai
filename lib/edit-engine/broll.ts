@@ -1,4 +1,4 @@
-// Automatic B-roll (EditAi 2.1.0, wave 1 of the editonny fusion). Bun only.
+// Automatic B-roll (EditAi 2.1.0). Bun only.
 //
 //   bun lib/edit-engine/cli.ts broll-suggest <spec.json> [--project DIR] [--out F]   moments -> spec.broll.items
 //   bun lib/edit-engine/cli.ts broll-render  <spec.json> [--project DIR]             cards -> alpha .mov in the project cache
@@ -6,18 +6,18 @@
 // Where a B-roll item comes from, in this order (BROLL.md §6.1):
 //   1. the person's own media in <project>/editai/broll/, matched by a spoken word (file name, or the
 //      optional broll.json tags: [{"arquivo": "forno.mp4", "palavras": ["forno", "pizza"]}]);
-//   2. an animated card of the installed editonny 1.0.0: suggest_visuals.py finds the moment in the
+//   2. an animated card of the local transcriber (installed apart, pinned 1.0.0): suggest_visuals.py finds the moment in the
 //      words (PT-first detectors), render_visuals.py draws it as a QuickTime Animation clip with alpha.
 //      Points marked in the mini editor ("põe um card aqui") go to suggest_visuals as preview marks,
 //      which it always keeps.
 // Placement rules (§6.3): nothing in the first 3 s nor the last 2.5 s, at most one item every 6 s,
-// never over eyes and mouth (face_layout.py when editonny is present, protect_regions otherwise),
+// never over eyes and mouth (face_layout.py when the local transcriber is present, protect_regions otherwise),
 // never over the fixed headline, and the captions either stay clear, move up above the card, or hide
 // while a card writes the same words. Values on a card come from the speech, never from a template
 // example (suggest_visuals drops a moment it cannot read a value for).
-// Without editonny: broll-suggest exits 3, the client media still matches and the video renders.
+// Without the local transcriber: broll-suggest exits 3, the client media still matches and the video renders.
 //
-// The editonny helpers run as subprocesses (editonny.ts); nothing is copied from them and nothing is
+// The transcriber's helpers run as subprocesses (editonny.ts, internal name); nothing is copied from them and nothing is
 // written into their install. Card clips are cached in <project>/editai/cache/broll/<key>/.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -40,7 +40,7 @@ export interface BrollClip { file: string; key: string; x: number; y: number; w:
 export interface BrollItem {
   id: string;
   kind: "card" | "insert";
-  template?: string;                 // card: editonny template id (render_visuals.py --list)
+  template?: string;                 // card: template id of the card helper (render_visuals.py --list)
   params?: Record<string, unknown>;  // card: values read from the speech
   rect?: Rect;                       // card: region given to the renderer; insert pip: the window
   src?: string;                      // insert: the person's own file
@@ -74,7 +74,7 @@ export interface BrollSpec {
   faces?: BrollFace[];               // written by broll-suggest: eyes-to-lip box per stretch, canvas px at zoom 1
   skipped?: BrollSkip[];
   notes?: string[];
-  editonny?: string;                 // "editonny 1.0.0" when cards were made, else why not
+  editonny?: string;                 // "transcritor local 1.0.0" when cards were made, else why not (internal key name)
   lang?: "pt" | "en";                // speech language for the fixed card words (default: detected from the words)
   render_cost?: { with_s: number; without_s: number; measured_by: string };
 }
@@ -83,9 +83,9 @@ export const BROLL_DEFAULTS = { min_gap_s: 6, hook_free_s: 3, cta_free_s: 2.5, m
 const LEAD = 0.25;          // an insert enters this long before the word it shows (suggest_visuals LEAD)
 const INSERT_MIN = 1.5, INSERT_MAX = 3;
 const MARGIN = 24;          // px kept between a card and a face, the headline or the captions
-const SAFE_TOP = 230, SAFE_BOTTOM = 1520;   // editonny REGIONS (top_band top, bottom region end) on 1080x1920
+const SAFE_TOP = 230, SAFE_BOTTOM = 1520;   // card helper REGIONS (top_band top, bottom region end) on 1080x1920
 
-/** Vertical band a card may use: editonny's regions, narrowed by the top and bottom bars of every target platform. */
+/** Vertical band a card may use: the card helper's regions, narrowed by the top and bottom bars of every target platform. */
 function safeBand(spec: EditSpec): { top: number; bottom: number } {
   const { width: W, height: H } = spec.canvas;
   let top = SAFE_TOP, bottom = SAFE_BOTTOM;
@@ -101,9 +101,9 @@ const REGIONS: Record<string, Rect> = { center: { x: 140, y: 640, w: 800, h: 640
 const DEFAULT_REGION: Record<string, "center" | "bottom"> = { counter: "center", stamp: "center", guarantee_badge: "center" };
 const MIN_H: Record<string, number> = { impact_word: 200, stamp: 240, counter: 240, price_tag: 260, progress_bar: 240, guarantee_badge: 280,
   comment_cta: 240, notification: 240, checklist: 340, steps: 280, strikeout: 340, bar_chart: 380, line_chart: 380 };
-/** Cards that write the spoken words themselves: the caption may hide while they are on screen (editonny hidesCaptions). */
+/** Cards that write the spoken words themselves: the caption may hide while they are on screen (the card helper's hidesCaptions). */
 const WRITES_WORDS = new Set(["impact_word", "checklist", "steps", "strikeout", "stamp"]);
-/** editonny sound cue -> category or role of the squad's CC0 library (one sound per card). */
+/** sound cue of the card helper -> category or role of the squad's CC0 library (one sound per card). */
 const SFX_MAP: Record<string, string> = { pop: "pop-ui", tick: "click", count: "click", success: "correct", keyboard: "typing", mouse_click: "click",
   metal_hit: "hit", bass_drop: "hit", cash: "cash-register", whoosh: "whoosh", notification: "notification" };
 const PRIORITY: Record<string, number> = { comment_cta: 100, price_tag: 90, strikeout: 80, checklist: 70, steps: 65, progress_bar: 50, counter: 40, stamp: 75, guarantee_badge: 78, impact_word: 55 };
@@ -232,7 +232,7 @@ const union = (a: Rect | null, b: Rect): Rect => (a ? { x: Math.min(a.x, b.x), y
 /**
  * Eyes-to-lip box of the speaker per take, on the canvas at zoom 1: face_layout.py (YuNet) on each source
  * clip, cached in <cache>/faces/; the stretches of the clip that a take shows. Falls back to the spec's
- * protect_regions when editonny is absent or finds no face.
+ * protect_regions when the local transcriber is absent or finds no face.
  */
 export function computeFaces(spec: EditSpec, st: EditonnyStatus, cacheRoot: string, notes: string[]): BrollFace[] {
   const { width: W, height: H } = spec.canvas;
@@ -243,7 +243,7 @@ export function computeFaces(spec: EditSpec, st: EditonnyStatus, cacheRoot: stri
     materializeReframe(spec, join(cacheRoot, "reframe"));
     for (const l of takes) {
       const rect = faceUnion(spec, l.start + 0.001, l.start + l.duration - 0.001);
-      if (rect) out.push({ start: r3(l.start), end: r3(l.start + l.duration), rect, source: "editonny track_faces.py no corte que segue o rosto" });
+      if (rect) out.push({ start: r3(l.start), end: r3(l.start + l.duration), rect, source: "track_faces.py (transcritor local) no corte que segue o rosto" });
     }
     if (out.length) return out;
   }
@@ -268,7 +268,7 @@ export function computeFaces(spec: EditSpec, st: EditonnyStatus, cacheRoot: stri
         rect = union(rect, sourceToCanvas(l, lay.width, lay.height, W, H, sg.core));
       }
       if (rect) {
-        out.push({ start: r3(l.start), end: r3(l.start + l.duration), rect, source: "editonny face_layout.py (YuNet), olhos ao lábio" });
+        out.push({ start: r3(l.start), end: r3(l.start + l.duration), rect, source: "face_layout.py (YuNet, transcritor local), olhos ao lábio" });
         if (rect.x < 0 || rect.x + rect.w > W) notes.push(`rosto parcialmente fora do quadro no take ${l.id} (corte central de uma fonte fora de 9:16; o reenquadramento pelo rosto é da onda 5)`);
       }
     }
@@ -345,7 +345,7 @@ const captionsDuring = (spec: EditSpec, s: number, e: number) => (spec.captions?
 /**
  * Region, caption decision and caption y for one card, or why it cannot be placed. Before the first render the card
  * height is a per-template estimate; after it, need = the drawn height (ink) and width, and the region is re-chosen
- * so the ink lands in a free band (fitCard). The card is centred in its region by the editonny templates.
+ * so the ink lands in a free band (fitCard). The card is centred in its region by the card templates.
  */
 function placeCard(spec: EditSpec, it: BrollItem, geo: Geo, need?: { h: number; w: number }): { rect: Rect; captions: "keep" | "move_up" | "hide"; caption_y?: number } | { fail: string } {
   const tpl = it.template ?? "";
@@ -354,7 +354,7 @@ function placeCard(spec: EditSpec, it: BrollItem, geo: Geo, need?: { h: number; 
   const minH = need ? need.h + 4 : MIN_H[tpl] ?? 260;
   const def = REGIONS[DEFAULT_REGION[tpl] ?? "bottom"], maxH = Math.max(def.h, minH);
   const prot = protectedDuring(spec, it.start, it.end);
-  if (!prot.length) return { fail: "rosto não medido (sem editonny e sem protect_regions no spec)" };
+  if (!prot.length) return { fail: "rosto não medido (sem o transcritor local e sem protect_regions no spec)" };
   const sb = safeBand(spec);
   const faceBands = prot.map((p) => ({ y0: p.rect.y - MARGIN, y1: p.rect.y + p.rect.h + MARGIN }));
   const head = geo.headline && geo.headline.start < it.end && geo.headline.end > it.start ? [geo.headline.band] : [];
@@ -367,7 +367,7 @@ function placeCard(spec: EditSpec, it: BrollItem, geo: Geo, need?: { h: number; 
     const h = Math.min(maxH, best.y1 - best.y0);
     return { x: cx, y: Math.round(best.y0 + (best.y1 - best.y0 - h) / 2), w: cw, h: Math.round(h) };
   };
-  // a card that writes the spoken words takes the caption's place while it is on screen (editonny hidesCaptions)
+  // a card that writes the spoken words takes the caption's place while it is on screen (hidesCaptions of the card helper)
   if (WRITES_WORDS.has(tpl) && cap.length) {
     const r = tryPlace([...faceBands, ...head]);
     return r ? { rect: r, captions: "hide" } : { fail: "sem faixa livre que não cubra olhos e boca ou a headline" };
@@ -453,7 +453,7 @@ function choose(cands: Cand[], D: number, o: ReturnType<typeof opt>, keep: Broll
   return picked.sort((a, b) => a.start - b.start);
 }
 
-// ── editonny: moments and cards ─────────────────────────────────────────────────
+// ── local transcriber: moments and cards ─────────────────────────────────────────────────
 
 /** suggest_visuals.py on the spec's words (the edit folder is <project>/editai/broll/<id>/edit/). */
 function suggestCards(spec: EditSpec, st: EditonnyStatus, project: string, o: ReturnType<typeof opt>, marks: BrollMark[], notes: string[], skipped: BrollSkip[]): Cand[] {
@@ -467,15 +467,15 @@ function suggestCards(spec: EditSpec, st: EditonnyStatus, project: string, o: Re
   writeFileSync(join(edit, "preview_marks.json"), JSON.stringify({ marks: marks.map((m) => ({ in: m.at, kind: "motion", note: m.note ?? "" })) }, null, 1));
   const r = runHelper(st, "suggest_visuals", ["--edit-dir", edit, "--json", "--interval", String(o.gap)], edit);
   if (r.code !== 0 || !r.json) { notes.push(`suggest_visuals.py saiu com ${r.code}: ${r.stderr.trim().split("\n").pop() ?? ""}`); return []; }
-  for (const s of r.json.skipped ?? []) skipped.push({ at: Number(s.time) || 0, what: `card ${s.template}`, why: `editonny: ${s.why} ("${String(s.quote ?? "").slice(0, 60)}")` });
-  for (const n of r.json.notes ?? []) notes.push(`editonny: ${n}`);
+  for (const s of r.json.skipped ?? []) skipped.push({ at: Number(s.time) || 0, what: `card ${s.template}`, why: `cards: ${s.why} ("${String(s.quote ?? "").slice(0, 60)}")` });
+  for (const n of r.json.notes ?? []) notes.push(`cards: ${n}`);
   const out: Cand[] = [];
   for (const m of r.json.motion ?? []) {
     const marked = /marcado no preview/.test(String(m.note ?? ""));
     const said = String(m.note ?? "").match(/"(.+?)"/)?.[1] ?? "";
     const it: BrollItem = {
       id: "", kind: "card", template: m.template, params: localizeParams(m.template, m.params ?? {}, lang), start: r3(m.start), end: r3(m.end), quote: quoteFor(said, words, m.start, m.end),
-      provenance: { source: `editonny ${st.version ?? "?"} suggest_visuals + render_visuals`, license: "MIT (código do editonny, Copyright (c) 2026 Matheus Gomes)" },
+      provenance: { source: `transcritor local ${st.version ?? "?"}: suggest_visuals + render_visuals`, license: "MIT (ferramenta instalada à parte; o card é gerado por ela nesta máquina)" },
       note: String(m.note ?? ""), ...(marked ? { marked: true } : {}),
     };
     if (it.template === "impact_word") keepNegation(it, words, notes);
@@ -518,7 +518,7 @@ export function speechLang(words: W[]): "pt" | "en" {
 }
 
 /**
- * editonny 1.0.0 writes a few fixed card words in English even for Portuguese speech ("only", "What you *receive*:",
+ * The card helper (1.0.0) writes a few fixed card words in English even for Portuguese speech ("only", "What you *receive*:",
  * "GUARANTEE"). For PT speech they become their PT-BR words; values, items and spoken text are never touched.
  */
 const PT_FIXED: Record<string, Record<string, string>> = {
@@ -603,7 +603,7 @@ export interface SuggestResult { spec: EditSpec; exitCode: 0 | 3; editonny: Edit
 
 /**
  * broll-suggest: fills spec.broll (mode auto) with the chosen items, the faces, what was skipped and why.
- * Exit code 3 when editonny is missing (the person's media still matched; the video still renders).
+ * Exit code 3 when the local transcriber is missing (the person's media still matched; the video still renders).
  */
 export function suggestBroll(spec: EditSpec, project: string): SuggestResult {
   if (!spec.captions?.words.length) throw new Error("broll-suggest precisa das palavras com tempo (captions.words): rode cli.ts transcribe antes");
@@ -635,18 +635,18 @@ export function suggestBroll(spec: EditSpec, project: string): SuggestResult {
   b.items.forEach((it, i) => { it.id = `b${i + 1}`; });
   for (const m of b.marks ?? []) {
     const hit = b.items.find((it) => it.marked && Math.abs(it.start - m.at) < 3);
-    m.resolved = hit ? hit.id : st.usable ? "sem card: veja skipped" : `sem editonny (${st.reason})`;
+    m.resolved = hit ? hit.id : st.usable ? "sem card: veja skipped" : `sem o transcritor local (${st.reason})`;
   }
   b.skipped = skipped.sort((x, y) => x.at - y.at);
   b.notes = notes;
-  b.editonny = st.usable ? `editonny ${st.version ?? "?"}` : `sem cards: ${st.reason}`;
+  b.editonny = st.usable ? `transcritor local ${st.version ?? "?"}` : `sem cards: ${st.reason}`;
   return { spec, exitCode: st.usable ? 0 : 3, editonny: st, candidates: cands.map((c) => c.item), skipped: b.skipped, notes };
 }
 
 /**
  * Cards to clips, marks to cards (render path, also broll-render): every card without a current clip is
  * drawn by render_visuals.py into the cache; a mark from the mini editor is resolved with suggest_visuals.
- * Without editonny an unrendered card is dropped with a note, so the video still renders.
+ * Without the local transcriber an unrendered card is dropped with a note, so the video still renders.
  */
 export function materializeBroll(spec: EditSpec, fallbackCache: string): string[] {
   const b = spec.broll;
@@ -657,7 +657,7 @@ export function materializeBroll(spec: EditSpec, fallbackCache: string): string[
   const open = (b.marks ?? []).filter((m) => !m.resolved);
   if (open.length) {
     if (!st.usable || !b.project || !spec.captions?.words.length) {
-      for (const m of open) m.resolved = st.usable ? "sem palavras ou sem pasta de projeto" : `sem editonny (${st.reason})`;
+      for (const m of open) m.resolved = st.usable ? "sem palavras ou sem pasta de projeto" : `sem o transcritor local (${st.reason})`;
       notes.push(`${open.length} marcação(ões) de card não viraram card: ${open[0].resolved}`);
     } else {
       const o = opt(b), skipped: BrollSkip[] = [];

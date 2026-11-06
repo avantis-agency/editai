@@ -6,7 +6,7 @@
 //
 // A horizontal canvas gets its own safe zones (safe-zones.json: youtube_16x9, screen_16x9), captions in the
 // lower third (QA captions_lower_third) and, when the spec declares no protect_regions, the face measured
-// by the installed editonny (track_faces.py, the same driver as reframe.ts) as the region text must not cover.
+// by the local transcriber (track_faces.py, the same driver as reframe.ts) as the region text must not cover.
 // Text over a soft shadow only (no outline, no box) gets a measured look at what is behind it
 // (caption_background): the shadow is light, so a bright background is the risk.
 import { createHash } from "node:crypto";
@@ -77,7 +77,7 @@ function coverMap(W: number, H: number, sw: number, sh: number, focus = { x: 0.5
 
 /**
  * Horizontal canvas without declared protect_regions: the face of every full-frame take, measured by
- * editonny track_faces (10 samples a second, cached per source), becomes one protected region (the union
+ * track_faces of the local transcriber (10 samples a second, cached per source), becomes one protected region (the union
  * of the boxes, 12 px margin). Nothing for a vertical canvas, a reframe (reframe.ts does its own) or
  * declared regions. Returns notes.
  */
@@ -98,7 +98,7 @@ export function materializeFaces(s: EditSpec, cacheRoot: string): string[] {
 }
 
 /**
- * Every measured face sample of the full-frame takes, on the canvas and on the timeline (editonny track_faces,
+ * Every measured face sample of the full-frame takes, on the canvas and on the timeline (track_faces of the local transcriber,
  * cached per source in cacheRoot). Notes get the takes that could not be measured.
  */
 function canvasFaces(s: EditSpec, cacheRoot: string, notes: string[]): { t: number; r: Rect }[] {
@@ -115,7 +115,7 @@ function canvasFaces(s: EditSpec, cacheRoot: string, notes: string[]): { t: numb
       if (!t.ok) { notes.push(`${basename(l.src)}: rosto não medido (${t.reason}); o QA não confere legenda contra o rosto`); continue; }
       faces = t.faces; sw = t.width!; sh = t.height!;
       mkdirSync(cacheRoot, { recursive: true });
-      writeFileSync(file, JSON.stringify({ src: l.src, width: sw, height: sh, faces, tool: "editonny track_faces.py (YuNet, 10 Hz)" }));
+      writeFileSync(file, JSON.stringify({ src: l.src, width: sw, height: sh, faces, tool: "track_faces.py (YuNet, 10 Hz), transcritor local" }));
     }
     const m = coverMap(W, H, sw, sh, { x: l.crop_focus?.x ?? 0.5, y: l.crop_focus?.y ?? 0.5 });
     const a = l.in ?? 0, b = a + l.duration * (l.speed ?? 1);

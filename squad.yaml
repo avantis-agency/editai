@@ -1,5 +1,5 @@
 name: editai
-version: 2.4.0
+version: 2.5.0
 protocol: "6.0"
 description: >
   EditAi (a play on "edita aí" and "Edit AI").
@@ -11,7 +11,7 @@ description: >
   bold-word captions, fixed headline, speed ramp, B-roll, whoosh, hit, riser,
   music ducked under the voice, silence before the turn), adds automatic B-roll
   to a talking head (the client's own media matched to spoken words and animated
-  cards from the installed editonny 1.0.0, placed off the face, the headline and
+  cards from the local transcriber, placed off the face, the headline and
   the captions), cleans raw recorded speech by default with a measured cut (pauses,
   breaths, false starts and repeated takes out on waveform edges, emphasis kept, a
   "fit in N seconds" request, verified for words cut at the joins and retranscribed,
@@ -144,7 +144,7 @@ capabilities:
       entrance, speed ramp, B-roll overlay, whoosh, hit, riser, silence before the turn,
       music drop, background music ducked under the voice), adds automatic B-roll to a
       talking head (client media matched to spoken words, animated cards for prices,
-      counts, lists, steps and offers from the installed editonny 1.0.0, never over eyes,
+      counts, lists, steps and offers from the local transcriber, never over eyes,
       mouth, headline or captions), cleans raw recorded speech by default (measured cut:
       pauses, breaths, false starts and repeated takes out without cutting a word,
       emphasis kept, fit in N seconds, verify_cut and audit_cut proof, optional denoise),
@@ -303,7 +303,7 @@ capabilities:
         description: when the takes come from cli.ts cut (spec.cut), the cut report shows verify_cut with 0 edges inside a word and 0 clicks and audit_cut speech equal to the expected speech, and the QA check breaths_remaining passes (no silence of 0.25 s or more outside the declared holds)
         blocking: true
       - id: editai_edit_reframe_face
-        description: with reframe mode follow-face and the face measured, the QA check reframe_face passes (every measured face sample of every take inside the crop window); without editonny the QA reports the face as not measured
+        description: with reframe mode follow-face and the face measured, the QA check reframe_face passes (every measured face sample of every take inside the crop window); without the local transcriber the QA reports the face as not measured
         blocking: true
       - id: editai_edit_continuous
         description: with cut none (no cuts), the QA checks continuous_take (every source whole, duration equal to the sources within 0.1 s) and no_scene_cut (ffmpeg scdet finds no cut the source does not have) pass, and with word captions caption_sync passes (events on the word starts, phrase onsets within 0.1 s of the voice)
@@ -698,7 +698,7 @@ capabilities:
       footage. Takes a local file, a TikTok or YouTube link (yt-dlp) or an
       Instagram link (only with an Apify token); measures cut pace, zoom at cuts,
       text and caption position, size and case, fixed headline, sound effects at
-      the turns, music presence and level, palette and framing with editonny's
+      the turns, music presence and level, palette and framing with the local transcriber's
       measure_reference helper; saves a style profile JSON in the user's project
       with an honest list of what the engine cannot reproduce; applies it with a
       quick draft, the final with measured QA and the mini editor. Copies editing
@@ -780,7 +780,7 @@ capabilities:
         description: cli.ts style-check prints valid for the profile, which has the source sha256 and a non-empty not_reproduced list
         blocking: true
       - id: editai_style_in_project
-        description: the reference, its measurements and the profile sit in the user's project; the squad folder and the editonny install are unchanged
+        description: the reference, its measurements and the profile sit in the user's project; the squad folder and the transcriber's install are unchanged
         blocking: true
       - id: editai_style_applied_qa
         description: each styled final has a QA report that is not FAIL and audio as long as the video

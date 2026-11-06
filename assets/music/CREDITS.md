@@ -2,7 +2,7 @@
 
 CC0 1.0: atribuição não exigida. / Attribution not required.
 
-Todas as faixas abaixo seguem creditadas, estejam no kit inicial (AAC 96 kbps) ou só no `library pull`. / Every track below stays credited, whether it ships in the starter kit (AAC 96 kbps) or comes with `library pull`. Seleção: editonny, de Matheus Gomes (MIT). / Selection: editonny by Matheus Gomes (MIT).
+Todas as faixas abaixo seguem creditadas, estejam no kit inicial (AAC 96 kbps) ou só no `library pull`. / Every track below stays credited, whether it ships in the starter kit (AAC 96 kbps) or comes with `library pull`.
 
 - `chill-beat-city-in-the-rearview`: "City In The Rearview", HoliznaCC0. Fonte / source: opengameart.org (HoliznaCC0). Licença / license: CC0 1.0.
 - `chill-beat-opinions`: "Opinions", HoliznaCC0. Fonte / source: opengameart.org (HoliznaCC0). Licença / license: CC0 1.0.
@@ -28,4 +28,4 @@ Todas as faixas abaixo seguem creditadas, estejam no kit inicial (AAC 96 kbps) o
 - `emotional-emotional-piano`: "Emotional Piano", Rafael Krux, CinematicWaves.com. Fonte / source: FreePD.com via archive.org/details/freepd. Licença / license: CC0 1.0.
 - `hiphop-hip-hop-driver`: "Hip Hop Driver", Frank Nora. Fonte / source: FreePD.com via archive.org/details/freepd. Licença / license: CC0 1.0.
 
-Importado do editonny 1.0.0 (https://github.com/soumatheusgomes/editonny), de Matheus Gomes. / Imported from editonny 1.0.0 by Matheus Gomes.
+Importado de uma biblioteca pública de música CC0 (`config/library.json`). / Imported from a public CC0 music library (`config/library.json`).

@@ -48,7 +48,7 @@ Slots obrigatórios: `id`, `media_a`, `media_b`, `label_a`, `label_b`, `visual_n
 
 ## `talking-head-captions` · Rosto falando com legenda
 
-Clipe com a voz do apresentador e tempos por palavra vindos de transcrição (`bun lib/edit-engine/cli.ts transcribe <clipe> <saida.json>` usa o transcritor local do editonny quando ele está instalado; sem ele, use outro transcritor). Desde 1.1.0 o padrão é o estilo que venceu o A/B de 19/10/2026.
+Clipe com a voz do apresentador e tempos por palavra vindos de transcrição (`bun lib/edit-engine/cli.ts transcribe <clipe> <saida.json>` usa o transcritor local quando ele está instalado (`cli.ts setup`); sem ele, use outro transcritor). Desde 1.1.0 o padrão é o estilo que venceu o A/B de 19/10/2026.
 
 | Segundo | Gancho | Por quê |
 |---|---|---|
@@ -69,7 +69,7 @@ Desde a 2.1.0. É o `talking-head-captions` com a seção `broll` ligada (`broll
 | Quando | Gancho | Por quê |
 |---|---|---|
 | a fala cita algo que está em `<projeto>/editai/broll/` | `broll_full` | a mídia do próprio cliente, de 1,5 a 3 s, entra 0,25 s antes da palavra |
-| a fala diz número, preço, lista, passos, oferta, virada ou convite a comentar | `broll_card` | card do editonny 1.0.0 com o valor lido na fala; um som por card |
-| ponto marcado no mini editor ("põe um card aqui") | `broll_card` | o editonny monta o card com a frase dita ali |
+| a fala diz número, preço, lista, passos, oferta, virada ou convite a comentar | `broll_card` | card do transcritor local com o valor lido na fala; um som por card |
+| ponto marcado no mini editor ("põe um card aqui") | `broll_card` | o transcritor local monta o card com a frase dita ali |
 
-Slots novos: `broll_mode` (`auto`, `manual`, `off`), `broll_min_gap_s` (6), `broll_hook_free_s` (3), `broll_cta_free_s` (2,5), `broll_max_items` (6). Nada nos 3 primeiros segundos nem nos 2,5 s finais, um item a cada 6 s, nunca sobre olhos e boca, a headline, a legenda ou a interface das plataformas. Com `broll_mode: "off"` o vídeo sai igual ao do `talking-head-captions`, byte a byte. Sem o editonny, só a mídia do cliente entra.
+Slots novos: `broll_mode` (`auto`, `manual`, `off`), `broll_min_gap_s` (6), `broll_hook_free_s` (3), `broll_cta_free_s` (2,5), `broll_max_items` (6). Nada nos 3 primeiros segundos nem nos 2,5 s finais, um item a cada 6 s, nunca sobre olhos e boca, a headline, a legenda ou a interface das plataformas. Com `broll_mode: "off"` o vídeo sai igual ao do `talking-head-captions`, byte a byte. Sem o transcritor local, só a mídia do cliente entra.

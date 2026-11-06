@@ -1,11 +1,12 @@
-// The installed editonny (optional): where it is, which version, and one way to call its helpers.
+// The local transcriber (optional, installed apart by `cli.ts setup`): where it is, which version, and one
+// way to call its helpers. The file and identifier names (editonny.ts, EDITONNY_ENGINE) are internal names kept for compatibility.
 // Every call runs the engine's own .venv Python with -B, PYTHONDONTWRITEBYTECODE=1 and
 // HF_HUB_OFFLINE=1, so nothing is written into the install (no __pycache__) and nothing is
 // downloaded. Its code is never copied into the squad. Bun only.
 //
-// Version policy: on Windows the squad stays on editonny 1.0.0 while soumatheusgomes/editonny#7
-// is open; a 1.1.x install there is treated as absent for B-roll (README, "Windows: editonny para
-// o EditAi"). Set EDITAI_EDITONNY_ANY_VERSION=1 to try another version anyway.
+// Version policy: on Windows the squad stays on 1.0.0, because 1.1.x breaks the transcription there
+// (its cache key uses st_ctime_ns); a 1.1.x install there is treated as absent (references/windows-transcritor.md).
+// Set EDITAI_EDITONNY_ANY_VERSION=1 to try another version anyway.
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -29,14 +30,14 @@ export function editonnyStatus(): EditonnyStatus {
   const root = join(engine, "..");
   const helpers: Record<string, boolean> = {};
   for (const h of ["suggest_visuals", "render_visuals", "face_layout", "transcribe"]) helpers[h] = existsSync(join(engine, "helpers", `${h}.py`));
-  if (!existsSync(join(engine, "helpers"))) return { root: null, engine: null, python: null, version: null, usable: false, reason: "editonny não encontrado (instale o skill editonny ou defina EDITONNY_ENGINE)", helpers };
+  if (!existsSync(join(engine, "helpers"))) return { root: null, engine: null, python: null, version: null, usable: false, reason: "transcritor local não instalado (rode: bun lib/edit-engine/cli.ts setup)", helpers };
   const python = existsSync(pyIn(engine)) ? pyIn(engine) : null;
   let version: string | null = null;
   try { version = readFileSync(join(root, "VERSION"), "utf8").trim() || null; } catch { /* older installs have no VERSION */ }
   let reason = "";
-  if (!python) reason = "editonny sem a .venv do motor (rode o setup do editonny uma vez)";
+  if (!python) reason = "transcritor local incompleto, sem o ambiente Python (rode: bun lib/edit-engine/cli.ts setup)";
   else if (process.platform === "win32" && version && version !== PINNED_VERSION && !process.env.EDITAI_EDITONNY_ANY_VERSION)
-    reason = `editonny ${version} no Windows: o EditAi fica na ${PINNED_VERSION} por causa de soumatheusgomes/editonny#7 (veja o README, "Windows: editonny para o EditAi")`;
+    reason = `transcritor local ${version} no Windows: o EditAi fica na ${PINNED_VERSION}, porque a versão seguinte quebra a transcrição (rode: bun lib/edit-engine/cli.ts setup)`;
   return { root, engine, python, version, usable: !reason, reason, helpers };
 }
 
@@ -44,7 +45,7 @@ export interface HelperRun { code: number; stdout: string; stderr: string; secon
 
 /** Runs engine/helpers/<name>.py; `json` is the last stdout line parsed (the helpers' contract), or null. */
 export function runHelper(st: EditonnyStatus, name: string, args: string[], cwd: string, timeoutMs = 600_000): HelperRun {
-  if (!st.usable || !st.engine || !st.python) throw new Error(st.reason || "editonny indisponível");
+  if (!st.usable || !st.engine || !st.python) throw new Error(st.reason || "transcritor local indisponível");
   const t0 = performance.now();
   const p = Bun.spawnSync([st.python, "-B", join(st.engine, "helpers", `${name}.py`), ...args], {
     cwd, stdout: "pipe", stderr: "pipe", timeout: timeoutMs,

@@ -1,6 +1,6 @@
 # Efeitos sonoros
 
-O índice desta pasta tem 102 efeitos CC0 em 28 categorias (`whoosh/`, `swish/`, `impact/`, `riser/`, `pop-ui/`, `ding/` e outras), vindos da biblioteca do editonny com a licença lida item a item. Fonte, autor e licença de cada som estão em `LICENSES.md` e `CREDITS.md`, e o índice com duração, segundo do impacto (`anchor_s`), pico e SHA-256 está em `index.json`.
+O índice desta pasta tem 102 efeitos CC0 em 28 categorias (`whoosh/`, `swish/`, `impact/`, `riser/`, `pop-ui/`, `ding/` e outras), vindos de uma biblioteca pública de efeitos CC0, com a licença lida item a item. Fonte, autor e licença de cada som estão em `LICENSES.md` e `CREDITS.md`, e o índice com duração, segundo do impacto (`anchor_s`), pico e SHA-256 está em `index.json`.
 
 Desde 1.6.0, 15 deles vêm no squad como kit inicial (os papéis, `swish-3` e o primeiro item de 11 categorias). Os outros 87 vêm com `bun lib/edit-engine/cli.ts library pull --sfx`, conferidos pelo SHA-256, para `~/.nirvana/cache/editai/sfx/`, fora do squad.
 

@@ -30,10 +30,10 @@ system:
 
 # Optional local transcriber (word timings for captions), since 1.1.0:
 #   bun lib/edit-engine/cli.ts transcribe <video> <out.json> [language]
-# calls the editonny skill's own faster-whisper helper as a subprocess
+# calls the local transcriber's own faster-whisper helper as a subprocess
 # (<engine>/.venv python + helpers/transcribe.py, model already downloaded),
 # offline (HF_HUB_OFFLINE=1) and without writing bytecode into the install.
-# Nothing is installed or copied by this squad: no editonny, no transcription.
+# This squad copies nothing of it into its folder; `cli.ts setup` installs it apart.
 # Fallback (exit 3): word timings from another transcriber, phrase onsets
 # checked on the waveform. Measured on a 10 s talking-head test clip (19/10/2026):
 # 76 s on CPU for 10 s of audio, word starts within 87 ms of the hand alignment
@@ -41,11 +41,11 @@ system:
 
 # Optional reference style meter, since 1.5.0:
 #   bun lib/edit-engine/cli.ts style-extract <video|link> --name <name> --project <dir>
-# calls editonny's helpers/measure_reference.py and helpers/filmstrip.py the same
+# calls the local transcriber's helpers/measure_reference.py and helpers/filmstrip.py the same
 # way (subprocess, engine .venv, offline, no bytecode written into the install).
 # On Windows its on-screen text reader is the OpenCV heuristic: text is located,
 # not read (the Apple Vision reader is macOS only); no Tesseract is involved.
-# Without editonny the fallback measures cuts and loudness with ffmpeg.
+# Without the local transcriber the fallback measures cuts and loudness with ffmpeg.
 # Links: yt-dlp (optional, not installed by activation) for TikTok and YouTube
 # (YouTube with --extractor-args "youtube:player_client=mweb"); Instagram only
 # with APIFY_TOKEN (the Apify path of instagram-intelligence-nirvana). Without
@@ -53,22 +53,22 @@ system:
 
 # Optional automatic B-roll cards, since 2.1.0:
 #   bun lib/edit-engine/cli.ts broll-suggest <spec.json> --project <dir>   and   broll-render <spec.json>
-# call editonny 1.0.0's helpers/suggest_visuals.py (moments in the words),
+# call the local transcriber's helpers/suggest_visuals.py (moments in the words),
 # helpers/render_visuals.py (cards as QuickTime Animation .mov with alpha, cached in
 # <project>/editai/cache/broll/) and helpers/face_layout.py (YuNet face boxes) the same
 # way: subprocess, engine .venv python with -B, PYTHONDONTWRITEBYTECODE=1,
 # HF_HUB_OFFLINE=1, PYTHONUTF8=1; nothing installed, copied or written into the
-# install. On Windows a 1.1.x install counts as absent (soumatheusgomes/editonny#7).
-# Without editonny: exit 3, only the client media in <project>/editai/broll/ enters.
+# install. On Windows a 1.1.x install counts as absent (1.1.x breaks the transcription there: its cache key uses st_ctime_ns).
+# Without the local transcriber: exit 3, only the client media in <project>/editai/broll/ enters.
 
 # Optional measured cut, audio check, denoise and face-following reframe, since 2.2.0:
 #   bun lib/edit-engine/cli.ts cut <recordings> --project <dir>   (also audio-check, reframe)
-# call editonny 1.0.0's transcribe_batch.py / transcribe.py, pack_transcripts.py,
+# call the local transcriber's transcribe_batch.py / transcribe.py, pack_transcripts.py,
 # assemble_cut.py, waveform_cut.py, precise_edges.py, render_cut.py, verify_cut.py,
 # audit_cut.py, align_words.py and noise_check.py the same way, and its denoise.py and
 # track_faces.py modules through `python -B -c` (both are libraries, no CLI). Every file they
 # write goes to <project>/editai/cut/, <project>/editai/cache/ or next to the render; nothing
-# goes into the install. Without editonny: cut exits 3 (takes by hand, as before), the reframe
+# goes into the install. Without the local transcriber: cut exits 3 (takes by hand, as before), the reframe
 # is a centre crop and the QA says the face was not measured; the breaths_remaining QA and the
 # SRT/VTT export are EditAi's own (Bun) and always work.
 
@@ -96,11 +96,11 @@ env_vars:
 
   - name: EDITONNY_ENGINE
     required: false
-    description: "Optional. Path to the editonny engine folder (default ~/.local/share/editonny/engine) for cli.ts transcribe, style-extract, the B-roll cards (broll-suggest, broll-render), the measured cut (cut, audio-check) and the face-following reframe. Absent: supply word timings another way; B-roll uses the client media only; cut exits 3; reframe is a centre crop."
+    description: "Optional. Path to the local transcriber's engine folder (default: the folder where `cli.ts setup` installs it; the variable keeps its internal name) for cli.ts transcribe, style-extract, the B-roll cards (broll-suggest, broll-render), the measured cut (cut, audio-check) and the face-following reframe. Absent: supply word timings another way; B-roll uses the client media only; cut exits 3; reframe is a centre crop."
 
   - name: EDITAI_EDITONNY_ANY_VERSION
     required: false
-    description: "Optional. Set to 1 to let EditAi use an editonny other than 1.0.0 on Windows (by default 1.1.x counts as absent because of soumatheusgomes/editonny#7)."
+    description: "Optional. Set to 1 to let EditAi use a local transcriber other than 1.0.0 on Windows (by default 1.1.x counts as absent: it breaks the transcription there, its cache key uses st_ctime_ns)."
 
   - name: EDITAI_PROJECT
     required: false

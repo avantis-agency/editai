@@ -4,7 +4,7 @@
   "slug": "editai",
   "contract_version": "1.0.0",
   "surface_hash": "d7d8a7f1e4997e1e",
-  "prose_hash": "481656d8ec51c12c",
+  "prose_hash": "006f46ffdf71b662",
   "entries": {
     "agent:agents/VEO_VIDEO.md": {
       "type": "agent",
@@ -20,7 +20,7 @@
     },
     "agent:agents/edit-briefing-guide.md": {
       "type": "agent",
-      "hash": "235b05af2eefcb09"
+      "hash": "cc112e78fe784e9a"
     },
     "agent:agents/edit-qa-auditor.md": {
       "type": "agent",
@@ -36,7 +36,7 @@
     },
     "agent:agents/retention-editor.md": {
       "type": "agent",
-      "hash": "be0c41e6ca9bfc3d"
+      "hash": "fea255beed49c7d4"
     },
     "agent:agents/shot-stitcher.md": {
       "type": "agent",
@@ -114,7 +114,7 @@
         "produces:retention-edit-mp4",
         "produces:style-profile-json"
       ],
-      "hash": "a038f340293a5b6f"
+      "hash": "91b982785ea71db5"
     },
     "capability:video.retention_edit.execute": {
       "type": "capability",
@@ -129,7 +129,7 @@
         "produces:reels-mp4",
         "produces:retention-edit-mp4"
       ],
-      "hash": "90dcd1ad44f95108"
+      "hash": "66ebc4c1f445de32"
     },
     "capability:video.retention_edit.guided": {
       "type": "capability",
@@ -218,7 +218,7 @@
     },
     "task:tasks/audit-retention-edit.md": {
       "type": "task",
-      "hash": "ddd0df4500493a75"
+      "hash": "31a677a5a78542b4"
     },
     "task:tasks/audit-video-quality.md": {
       "type": "task",
@@ -238,7 +238,7 @@
     },
     "task:tasks/extract-reference-style.md": {
       "type": "task",
-      "hash": "37127f736ed363e7"
+      "hash": "2f064d7f3c95ac8a"
     },
     "task:tasks/generate-video-clip.md": {
       "type": "task",
@@ -254,7 +254,7 @@
     },
     "task:tasks/plan-retention-edit.md": {
       "type": "task",
-      "hash": "eb5c147b4f3b4aae"
+      "hash": "dab29108166a8e1b"
     },
     "task:tasks/plan-text-hook-batch.md": {
       "type": "task",
@@ -298,7 +298,7 @@
     },
     "workflow:workflows/guided-edit": {
       "type": "workflow",
-      "hash": "05eed9b5ca8efb63"
+      "hash": "d647de6424a7c8de"
     },
     "workflow:workflows/lipsync-refinement": {
       "type": "workflow",
@@ -314,11 +314,11 @@
     },
     "workflow:workflows/reference-style": {
       "type": "workflow",
-      "hash": "9b7da9f45fc57aa2"
+      "hash": "805ba700a1942e8c"
     },
     "workflow:workflows/retention-edit": {
       "type": "workflow",
-      "hash": "7cfa0f3221f5786a"
+      "hash": "c00122618ac94fc1"
     },
     "workflow:workflows/retention-review": {
       "type": "workflow",

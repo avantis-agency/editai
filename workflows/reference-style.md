@@ -43,7 +43,7 @@ on_failure: abort
 
 ## extract
 
-`cli.ts style-extract <file|link> --name <name> --project <dir>`. TikTok and YouTube links go through yt-dlp, YouTube with the mweb client. An Instagram link goes through Apify only with `APIFY_TOKEN` set; without it, ask for the file. The measurement is editonny's `measure_reference.py` and `filmstrip.py` by subprocess. The agent checks the contact sheet, fixes what the frames contradict and records it in `review_notes`.
+`cli.ts style-extract <file|link> --name <name> --project <dir>`. TikTok and YouTube links go through yt-dlp, YouTube with the mweb client. An Instagram link goes through Apify only with `APIFY_TOKEN` set; without it, ask for the file. The measurement is the local transcriber's `measure_reference.py` and `filmstrip.py` by subprocess. The agent checks the contact sheet, fixes what the frames contradict and records it in `review_notes`.
 
 ## apply
 

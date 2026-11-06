@@ -10,7 +10,7 @@ One example per template, each proven on real material (9:16 talking-head clips 
 | `pov-app-screen.slots.json` | `pov-app-screen` | `clip-b.mp4`; a tela é `media/app-screen-placeholder.png` / the screen is the placeholder |
 | `this-vs-that.slots.json` | `this-vs-that` | `clip-a.mp4`, `clip-c.mp4` |
 | `talking-head-batch.json` | `talking-head-captions` via `cli.ts th-batch` | `clip-a.mp4`, `clip-b.mp4`, `clip-c.mp4` |
-| `talking-head-broll-batch.json` | `talking-head-broll` via `cli.ts th-batch` (2.1.0) | os mesmos clipes; mídia do cliente opcional em `${EDITAI_OUT}/editai/broll/` (ex.: `water-glass.mp4`); o card pedido em 9,6 s precisa do editonny 1.0.0 / the same clips; optional client media in `${EDITAI_OUT}/editai/broll/`; the card asked at 9.6 s needs editonny 1.0.0 |
+| `talking-head-broll-batch.json` | `talking-head-broll` via `cli.ts th-batch` (2.1.0) | os mesmos clipes; mídia do cliente opcional em `${EDITAI_OUT}/editai/broll/` (ex.: `water-glass.mp4`); o card pedido em 9,6 s precisa do transcritor local / the same clips; optional client media in `${EDITAI_OUT}/editai/broll/`; the card asked at 9.6 s needs the local transcriber |
 
 Os tempos, textos e regiões protegidas (olhos e boca) foram medidos em três clipes de teste de talking head (`clip-a`, `clip-b`, `clip-c`). Com os seus clipes, troque `hook_lines`, `protect_regions` e, no lote, `takes`, `words` e `script`.
 

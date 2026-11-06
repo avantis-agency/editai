@@ -39,7 +39,7 @@ export interface MediaLayer {
   broll?: string;         // the broll item id it comes from
   alpha?: boolean;
   provenance?: Record<string, unknown>;
-  // Cleaned voice (2.2.0): a WAV with the same timeline as `src` (cli.ts cut --denoise, editonny denoise.py);
+  // Cleaned voice (2.2.0): a WAV with the same timeline as `src` (cli.ts cut --denoise, denoise.py of the local transcriber);
   // the take keeps its picture from `src` and takes its audio from here.
   audio_src?: string;
 }

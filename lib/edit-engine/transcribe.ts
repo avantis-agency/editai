@@ -1,4 +1,4 @@
-// Optional local transcriber: word timings from the editonny skill's
+// Optional local transcriber: word timings from its
 // faster-whisper helper, called as a subprocess (its code is not copied and its
 // install is never written to). Bun only.
 //   bun lib/edit-engine/cli.ts transcribe <video> <out.words.json> [language] [--hesitations] [--prompt "..."]
@@ -8,7 +8,7 @@
 // (Whisper imitates the style of its prompt). It has its own cache folder, so the first transcription is not
 // overwritten; compare the two to find the fillers (captions.drop_fillers, lib/edit-engine/captions.ts).
 //
-// Lookup: $EDITONNY_ENGINE, else ~/.local/share/editonny/engine. It needs the
+// Lookup: $EDITONNY_ENGINE, else the default install folder (internal names kept). It needs the
 // engine's own .venv with the model already downloaded: the call runs with
 // HF_HUB_OFFLINE=1 (no download) and PYTHONDONTWRITEBYTECODE=1 (no __pycache__
 // inside the install). Fallback when it is missing or fails: exit 3 with the
@@ -35,7 +35,7 @@ export const HESITATION_PROMPT: Record<string, string> = {
 
 export function transcribe(video: string, outJson: string, language = "auto", opts: { hesitations?: boolean; prompt?: string } = {}): TranscribeResult {
   const engine = editonnyEngine();
-  if (!engine) return { ok: false, words: [], reason: "editonny engine not found (set EDITONNY_ENGINE or install the editonny skill)" };
+  if (!engine) return { ok: false, words: [], reason: "local transcriber not installed (run: bun lib/edit-engine/cli.ts setup)" };
   const py = join(engine, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   const prompt = [opts.hesitations ? HESITATION_PROMPT[language === "en" ? "en" : "pt"] : "", opts.prompt ?? ""].filter(Boolean).join(" ");
   const editDir = join(dirname(resolve(outJson)), opts.hesitations ? ".transcribe-cache-hesitations" : ".transcribe-cache");
@@ -47,11 +47,11 @@ export function transcribe(video: string, outJson: string, language = "auto", op
   });
   const raw = join(editDir, "transcripts", `${basename(video).replace(/\.[^.]+$/, "")}.json`);
   if (p.exitCode !== 0 || !existsSync(raw)) {
-    return { ok: false, words: [], reason: `editonny transcribe.py exited ${p.exitCode}: ${p.stderr.toString().trim().split("\n").slice(-3).join(" | ")}` };
+    return { ok: false, words: [], reason: `local transcriber exited ${p.exitCode}: ${p.stderr.toString().trim().split("\n").slice(-3).join(" | ")}` };
   }
   const doc = JSON.parse(readFileSync(raw, "utf8"));
   const words: Word[] = (doc.words ?? []).map((w: any) => ({ word: String(w.text).trim(), start: w.start, end: w.end, prob: w.prob }));
-  const res: TranscribeResult = { ok: words.length > 0, words, engine: `editonny ${doc.engine ?? "faster-whisper"}`, seconds: (performance.now() - t0) / 1000, raw };
+  const res: TranscribeResult = { ok: words.length > 0, words, engine: `transcritor local ${doc.engine ?? "faster-whisper"}`, seconds: (performance.now() - t0) / 1000, raw };
   if (!words.length) res.reason = "transcriber returned no words";
   writeFileSync(outJson, JSON.stringify({ source: resolve(video), engine: res.engine, language: doc.language, ...(prompt ? { prompt, hesitations: !!opts.hesitations } : {}), words,
     note: "source-time word timings (seconds from the start of the clip); shift them to the timeline per cut; phrase onsets still deserve a waveform check" }, null, 2));

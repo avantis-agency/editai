@@ -1,9 +1,9 @@
-// Reframe a wider source (16:9) into the vertical canvas following the face (EditAi 2.2.0, an early
-// slice of wave 5 of the editonny fusion). Bun only.
+// Reframe a wider source (16:9) into the vertical canvas following the face (EditAi 2.2.0). Bun
+// only.
 //
 //   spec.reframe = { "mode": "follow-face" | "center" | "off", "layout": "fill" | "band", ... }
 //
-// follow-face: the installed editonny 1.0.0 measures the face 10 times a second (track_faces.py: YuNet,
+// follow-face: the local transcriber (pinned 1.0.0) measures the face 10 times a second (track_faces.py: YuNet,
 // median of 5, dead zone of 3% of the width, eased 0.5 s moves), called as a subprocess on the source
 // itself. On top of that path the EditAi runs a calmer virtual camera: the crop window stands still
 // while the face stays inside a dead zone (15% of the crop width by default), and when the person
@@ -13,7 +13,7 @@
 // layout "band": the picture sits under a top band (blurred, darkened copy of the same crop, or a
 // solid colour) that holds the headline, so a source with the head near the top never puts text over
 // the face. layout "fill": the crop fills the canvas.
-// center, or no editonny: a fixed centre crop, and the QA says the face was not measured.
+// center, or no local transcriber: a fixed centre crop, and the QA says the face was not measured.
 //
 // The path is cached per source in <project>/editai/cache/reframe/ (or next to the render). The crop
 // is an ffmpeg crop with a per-frame x expression in the layer chain (ffmpeg.ts); the QA checks every
@@ -166,11 +166,11 @@ print(json.dumps({"width": W, "height": H, "fps": fps, "duration": dur, "shots":
   "parameters": {"step_s": tf.STEP_S, "median": tf.WINDOW, "dead_zone": tf.DEAD_ZONE, "transition_s": tf.TRANSITION_S}}))
 `;
 
-/** Face path of a whole source with editonny's track_faces (subprocess, nothing written into the install). */
+/** Face path of a whole source with track_faces of the local transcriber (subprocess, nothing written into the install). */
 export function trackFaces(src: string): { ok: boolean; reason?: string; faces: ReframePath["faces"]; width?: number; height?: number; seconds?: number } {
   const st = editonnyStatus();
-  if (!st.usable || !st.engine || !st.python) return { ok: false, reason: st.reason || "editonny indisponível", faces: [] };
-  if (!existsSync(join(st.engine, "helpers", "track_faces.py"))) return { ok: false, reason: "editonny sem track_faces.py", faces: [] };
+  if (!st.usable || !st.engine || !st.python) return { ok: false, reason: st.reason || "transcritor local indisponível", faces: [] };
+  if (!existsSync(join(st.engine, "helpers", "track_faces.py"))) return { ok: false, reason: "transcritor local sem track_faces.py", faces: [] };
   const t0 = performance.now();
   const p = Bun.spawnSync([st.python, "-B", "-c", FACE_DRIVER, join(st.engine, "helpers"), resolve(src)], {
     stdout: "pipe", stderr: "pipe", timeout: 900_000,
@@ -187,7 +187,7 @@ export function trackFaces(src: string): { ok: boolean; reason?: string; faces: 
 
 /**
  * Fills spec.reframe.paths for every take source that needs it (cached per source). Returns notes.
- * Without editonny (or without a face) the path is a fixed centre crop marked as not measured.
+ * Without the local transcriber (or without a face) the path is a fixed centre crop marked as not measured.
  */
 export function materializeReframe(spec: EditSpec, fallbackCache: string): string[] {
   if (!reframeOn(spec)) return [];
@@ -208,7 +208,7 @@ export function materializeReframe(spec: EditSpec, fallbackCache: string): strin
     let faces: ReframePath["faces"] = [], measured = false, tool = "corte central (rosto não medido)";
     if (rf.mode === "follow-face") {
       const t = trackFaces(src);
-      if (t.ok) { faces = t.faces; measured = true; tool = `editonny track_faces.py (YuNet, 10 Hz) + câmera virtual do EditAi (zona morta ${Math.round((rf.dead_zone ?? 0.15) * 100)}% do corte), ${t.seconds?.toFixed(0)} s`; }
+      if (t.ok) { faces = t.faces; measured = true; tool = `track_faces.py (YuNet, 10 Hz, transcritor local) + câmera virtual do EditAi (zona morta ${Math.round((rf.dead_zone ?? 0.15) * 100)}% do corte), ${t.seconds?.toFixed(0)} s`; }
       else notes.push(`${basename(src)}: rosto não medido (${t.reason}); corte central`);
     }
     const segs = cameraPath(faces, pr.width, cw, pr.duration, rf.dead_zone ?? 0.15);
@@ -280,9 +280,9 @@ export function reframeChecks(spec: EditSpec): ReframeCheck[] {
   }
   if (samples) out.push({ id: "reframe_face", blocking: true, pass: misses.length === 0,
     detail: misses.length ? `${misses.length} de ${samples} amostras com o rosto fora do corte: ${misses.slice(0, 6).join(", ")}` : `rosto dentro do corte em ${samples} de ${samples} amostras medidas (10 por segundo) dos takes`,
-    tool: "editonny track_faces.py + lib/edit-engine/reframe.ts" });
+    tool: "track_faces.py (transcritor local) + lib/edit-engine/reframe.ts" });
   if (unmeasured.size) out.push({ id: "reframe_face_measured", blocking: false, pass: false,
-    detail: `rosto não medido em ${[...unmeasured].join(", ")}: corte central (sem editonny ou sem rosto); confira o enquadramento`, tool: "lib/edit-engine/reframe.ts" });
+    detail: `rosto não medido em ${[...unmeasured].join(", ")}: corte central (sem o transcritor local ou sem rosto); confira o enquadramento`, tool: "lib/edit-engine/reframe.ts" });
   out.push({ id: "reframe_motion", blocking: false, info: true, pass: true,
     detail: `${spec.reframe!.mode}, layout ${spec.reframe!.layout ?? "fill"}: ${moves} movimento(s) da câmera, pico ${Math.round(maxSpeed)} px/s no quadro${Number.isFinite(minHold) ? `, parada mais curta ${minHold.toFixed(1)} s` : ""}`,
     tool: "lib/edit-engine/reframe.ts" });

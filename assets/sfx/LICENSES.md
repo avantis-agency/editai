@@ -1,14 +1,14 @@
 # Licenças: efeitos sonoros
 
-Importados em 2026-10-20 da biblioteca do editonny 1.0.0 (`visuals/library/effects/`), sem alterar os arquivos (SHA-256 em `index.json`). Nada foi baixado da internet.
+Importados em 2026-10-20 da biblioteca de efeitos CC0 (`visuals/library/effects/` do repositório fixado em `config/library.json`), sem alterar os arquivos (SHA-256 em `index.json`).
 
-Base da licença: cada item do `effects.json` do editonny traz `license: "CC0 1.0 (public domain)"`, autor e URL da página no Freesound; o `CREDITS.md` do editonny repete autor e fonte. A licença não foi conferida na página do Freesound de cada som (sem internet nesta importação).
+Base da licença: cada item do `effects.json` da biblioteca traz `license: "CC0 1.0 (public domain)"`, autor e URL da página no Freesound; o `CREDITS.md` da biblioteca repete autor e fonte. A licença não foi conferida na página do Freesound de cada som (sem internet nesta importação).
 
 Entraram 102 de 102 efeitos no índice. Nenhum ficou de fora.
 
-Desde 1.6.0, só 15 vêm dentro do squad, como kit inicial e sem nenhuma alteração: os itens dos papéis (`whoosh-4`, `impact-2`, `riser-3`), o exemplo `swish-3` e o primeiro item de 11 categorias (lista em `kit` no `index.json`). Os outros 87 vêm com `bun lib/edit-engine/cli.ts library pull --sfx` do repositório público do editonny, fixado no commit `05d3dedcddcf6717001b0a3ef91411ec08f614d4`, nos caminhos do `effects/effects.json` dele, conferidos contra o SHA-256 do `index.json`, para `~/.nirvana/cache/editai/sfx/`, nunca para dentro do squad. / Since 1.6.0 the squad ships 15 unchanged effects; `library pull --sfx` downloads the other 87 from editonny at commit `05d3ded` into the cache, each checked against its SHA-256.
+Desde 1.6.0, só 15 vêm dentro do squad, como kit inicial e sem nenhuma alteração: os itens dos papéis (`whoosh-4`, `impact-2`, `riser-3`), o exemplo `swish-3` e o primeiro item de 11 categorias (lista em `kit` no `index.json`). Os outros 87 vêm com `bun lib/edit-engine/cli.ts library pull --sfx` do repositório público da biblioteca, fixado num commit (`config/library.json`), nos caminhos do `effects/effects.json` dela, conferidos contra o SHA-256 do `index.json`, para `~/.nirvana/cache/editai/sfx/`, nunca para dentro do squad. Um efeito do kit que chegar estragado volta com `bun lib/edit-engine/cli.ts setup`, da mesma fonte e com o mesmo SHA-256. / Since 1.6.0 the squad ships 15 unchanged effects; `library pull --sfx` downloads the other 87 from the library's public repository at a pinned commit into the cache, each checked against its SHA-256.
 
-Os três `*-synth.wav` da raiz desta pasta foram sintetizados pelo próprio ffmpeg (`bun lib/edit-engine/cli.ts sfx-synth`) e são do squad. Viraram o fallback dos papéis `whoosh`, `hit` e `riser` (ver `roles` em `index.json`).
+Os três `*-synth.wav` da raiz desta pasta foram sintetizados pelo próprio ffmpeg (`bun lib/edit-engine/cli.ts sfx-synth`, com semente fixa desde a 2.5.0) e são do squad. Viraram o fallback dos papéis `whoosh`, `hit` e `riser` (ver `roles` em `index.json`).
 
 | Id | Nome | Categoria | Autor | Licença | Fonte |
 |---|---|---|---|---|---|
@@ -119,4 +119,4 @@ Os três `*-synth.wav` da raiz desta pasta foram sintetizados pelo próprio ffmp
 
 # Licenses: sound effects (EN)
 
-Imported on 2026-10-20 from the editonny 1.0.0 library, files unchanged, nothing downloaded. Every item of editonny's `effects.json` carries `license: "CC0 1.0 (public domain)"`, the author and the Freesound URL. Not re-checked on each Freesound page. The three `*-synth.wav` files are synthesized by this squad and are the fallback for the `whoosh`, `hit` and `riser` roles.
+Imported on 2026-10-20 from a public CC0 effects library, files unchanged. Every item of the library's `effects.json` carries `license: "CC0 1.0 (public domain)"`, the author and the Freesound URL. Not re-checked on each Freesound page. The three `*-synth.wav` files are synthesized by this squad and are the fallback for the `whoosh`, `hit` and `riser` roles.

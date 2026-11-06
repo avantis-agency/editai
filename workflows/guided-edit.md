@@ -69,7 +69,7 @@ A client with a saved profile is first asked "Mesmo estilo da última vez?". The
 
 ## reference (when a reference came)
 
-`cli.ts style-extract` measures the reference with editonny's helpers (subprocess, nothing copied), and the agent checks the profile against the contact sheet. `brief` already extracts a reference that came with the first message, so this step runs on its own only for a reference sent later. The plan names what the style cannot reproduce.
+`cli.ts style-extract` measures the reference with the local transcriber's helpers (subprocess, nothing copied), and the agent checks the profile against the contact sheet. `brief` already extracts a reference that came with the first message, so this step runs on its own only for a reference sent later. The plan names what the style cannot reproduce.
 
 ## render
 

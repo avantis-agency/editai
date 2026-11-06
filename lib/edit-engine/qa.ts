@@ -246,7 +246,7 @@ export function runQa(spec: EditSpec, video: string, opts: { reportDir?: string;
     else add({ id: "breaths_remaining", blocking: !!spec.cut, info: !spec.cut, pass: br.unintended.length === 0,
       detail: (br.unintended.length ? `${br.unintended.length} silêncio(s) de ${br.min_s} s ou mais que ninguém pediu: ${list(br.unintended)}` : `nenhum silêncio de ${br.min_s} s ou mais fora das pausas pedidas`) +
         (kept.length ? `; ${kept.length} pedido(s): ${kept.slice(0, 6).map((x) => `${x.start.toFixed(2)} s ${x.why}`).join(", ")}` : "") + (spec.cut ? "" : " (sem corte medido: só informa)"),
-      tool: `voz do spec renderizada sozinha, janelas de 10 ms abaixo de ${br.threshold_db} dB (regra do breaths.py / waveform_cut do editonny, portada em Bun)` });
+      tool: `voz do spec renderizada sozinha, janelas de 10 ms abaixo de ${br.threshold_db} dB (regra do breaths.py / waveform_cut, portada em Bun)` });
   }
   measured.av_duration = { video: pr.duration, audio: pr.audio_duration };
   if (pr.audio_duration !== null) {

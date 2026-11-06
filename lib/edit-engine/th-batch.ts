@@ -13,14 +13,14 @@
 //     "takes": [{ "src": "${MEDIA}/clip-b.mp4", "in": 1.2063, "duration": 1.6, "framing": "selfie-medium" }, ...],
 //     "words": [{ "word": "If", "start": 0.084, "end": 0.214 }, ...],     timeline seconds; or
 //     "words_files": { "clip-b.mp4": "clip-b.words.json" },               source seconds per clip (cli.ts transcribe); or
-//                                                                          neither: the clips are transcribed (editonny, optional)
+//                                                                          neither: the clips are transcribed (local transcriber, optional)
 //     "script": "If your week just fell apart, ...",                      optional: fixes the spelling of the words
 //     "emphasis": ["water", "ten minutes"],                               optional: keywords painted in the caption
 //     "cut_whoosh": true,                                                 optional: low whoosh on clip changes (only with music)
 //     "style": "editai/styles/ref.style.json",                             optional: reference style profile (cli.ts style-extract)
 //     "slots": { <overrides> },
 //     "template": "talking-head-broll",                                   optional (2.1.0): talking head with automatic B-roll
-//     "broll_marks": [5.7, 21.0],                                        optional: "põe um card aqui" points (editonny suggest_visuals marks)
+//     "broll_marks": [5.7, 21.0],                                        optional: "põe um card aqui" points (suggest_visuals marks)
 //     "cut": "editai/cut/<name>/cut.json",                                optional (2.2.0): takes, words and kept pauses from cli.ts cut
 //     "reframe": { "mode": "follow-face", "layout": "band" }              optional (2.2.0): a 16:9 source reframed into 9:16 following the face
 //     "cut": "none",                                                      optional (2.3.0): continuous, the takes whole (in defaults to 0, duration to the
@@ -104,7 +104,7 @@ function wordsFor(item: ThItem, takes: Take[], base: string, outDir: string): { 
   const out: Word[] = [];
   let at = 0;
   for (const t of takes) { out.push(...shiftWords(load(t.src), t, at)); at += t.duration; }
-  return { words: out, from: item.words_files ? "words_files (source seconds, shifted per take)" : "transcribed per clip (editonny), shifted per take" };
+  return { words: out, from: item.words_files ? "words_files (source seconds, shifted per take)" : "transcribed per clip (local transcriber), shifted per take" };
 }
 
 /** Script spelling over the transcribed timing, only when the word counts match; otherwise reports the difference. */
@@ -260,10 +260,10 @@ export async function runThBatch(batchPath: string, opts: { previewCheck?: boole
         const style = stylePath ? loadStyle(expandPath(stylePath, base)) : undefined;
         const { spec, words_from, script_check, style_log } = buildItemSpec({ template: batch.template, reframe: batch.reframe, canvas: batch.canvas, fonts: batch.fonts, ...item }, batch.defaults ?? {}, base, outDir, style);
         if (spec.broll && spec.broll.mode === "auto" && !spec.broll.items?.length) {
-          // automatic B-roll (2.1.0): the client media of the project and the editonny cards, before the render
+          // automatic B-roll (2.1.0): the client media of the project and the animated cards, before the render
           if (item.broll_marks?.length) spec.broll.marks = item.broll_marks.map((at) => ({ at }));
           const r = suggestBroll(spec, batch.broll_project ? expandPath(batch.broll_project, base) : base);
-          res.broll = `${spec.broll.items.length} item(ns)${r.exitCode === 3 ? " (sem editonny: só mídia do cliente)" : ""}`;
+          res.broll = `${spec.broll.items.length} item(ns)${r.exitCode === 3 ? " (sem o transcritor local: só mídia do cliente)" : ""}`;
           console.log(`[th-batch] ${spec.id}: B-roll ${res.broll}`);
         }
         res.words_from = words_from;
