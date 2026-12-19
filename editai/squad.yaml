@@ -1,39 +1,19 @@
 name: editai
-version: 2.5.0
+version: 2.5.1
 protocol: "6.0"
 description: >
-  EditAi (a play on "edita aí" and "Edit AI").
-  Renders retention-edited MP4s (9:16 1080x1920, or 16:9 at 1920x1080 or the source size; H.264, 30 fps) from
-  footage, photos or screen recordings: picks a format template (text-only hook,
-  POV with app screen, this-vs-that split screen, talking head with word captions),
-  applies cataloged edit hooks (impact zoom, slow push, punch-in cut, hard cut,
-  smooth take cut with J-cut and audio crossfade, pattern break, animated text,
-  bold-word captions, fixed headline, speed ramp, B-roll, whoosh, hit, riser,
-  music ducked under the voice, silence before the turn), adds automatic B-roll
-  to a talking head (the client's own media matched to spoken words and animated
-  cards from the local transcriber, placed off the face, the headline and
-  the captions), cleans raw recorded speech by default with a measured cut (pauses,
-  breaths, false starts and repeated takes out on waveform edges, emphasis kept, a
-  "fit in N seconds" request, verified for words cut at the joins and retranscribed,
-  optional denoise), plays a sermon, church service or any "no cuts" request whole and continuous
-  (no pause removed, no punch-in, zoom or reframe, proved by a scene-cut check), burns captions one
-  word at a time in white with a soft black shadow in a font the person supplies (kept in the project,
-  never in the squad, with a declared fallback), reframes a 16:9 recording into 9:16 following the face, exports
-  SRT and VTT, writes a JSON edit spec, renders it with ffmpeg and libass, and
-  measures the result: platform safe zones on the real text bounding box, text
-  size and dwell time, loudness at -14 LUFS, codec and frame rate. Ships a CC0
-  music (by mood) and sound-effect starter kit with per-item licenses and pulls
-  the rest of the library on demand into a cache outside the squad, renders the
-  same bytes from the same spec, batches text-on-screen hooks and talking heads,
-  opens a local mini editor to change the headline and captions live, render a
-  quick draft and finalize with QA, takes edit requests typed in plain words in
-  that editor (quick commands applied by the engine, the rest served by the
-  person's own Claude Code or Codex agent through a closed set of validated
-  operations, no paid API) over a five-track timeline, runs a short guided briefing for any niche
-  (0 to 5 clickable questions, a suggested plan, a saved profile per client),
-  copies the editing style of a reference video into a style profile it applies,
-  builds an optional Concat project to adjust by hand, and keeps the AI clip generation pipelines of
-  nirvana-video-creator 6.0.0, each ending in the same retention edit pass.
+  EditAi (de "edita aí" e "Edit AI"), grátis. Você manda o vídeo bruto e diz o que quer; ele devolve
+  o MP4 pronto para Reels, TikTok e Shorts, editado no seu computador: corte medido de pausas,
+  respirações, erros e repetições; legenda palavra por palavra sem "ãh" e "hum"; headline; música e
+  efeitos CC0 por clima, com a música abaixando sob a voz; B-roll automático com a mídia do cliente e
+  cards tirados da fala; reframe de 16:9 para 9:16 seguindo o rosto; modo contínuo sem corte para
+  pregação e aula; copiar o estilo de um vídeo de referência; briefing guiado de 0 a 5 perguntas, com
+  perfil salvo por cliente. Cada vídeo sai com QA medido (áreas seguras de cada plataforma no texto
+  real, tamanho e tempo do texto, áudio em -14 LUFS, codec e fps) e abre um mini editor no navegador,
+  onde você pede ajustes em português e o seu Claude Code ou Codex aplica, sem API paga. Render com
+  ffmpeg e libass, 9:16 1080x1920 ou 16:9, H.264 30 fps, SRT e VTT, spec JSON reproduzível. Inclui os
+  pipelines de geração de vídeo com IA do nirvana-video-creator 6.0.0, que terminam no mesmo passe de
+  edição. Instale com npx squads add avantis-agency/editai/editai -y e rode o setup.
 author: christopher.techuser
 license: SUL-1.0
 derived_from:

@@ -5,9 +5,15 @@ import { basename, join, relative, isAbsolute } from "node:path";
 import { buildAss } from "./ass.ts";
 import { FONTS_DIR, type EditSpec, type Rect } from "./spec.ts";
 
+// A program missing from PATH (ffmpeg not installed yet, for example) comes back as code 127
+// with the reason in `err`, never as an exception: doctor and setup report it and say how to fix.
 export function run(cmd: string[], cwd?: string): { code: number; out: string; err: string } {
-  const p = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
-  return { code: p.exitCode ?? 1, out: p.stdout.toString(), err: p.stderr.toString() };
+  try {
+    const p = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
+    return { code: p.exitCode ?? 1, out: p.stdout.toString(), err: p.stderr.toString() };
+  } catch (e) {
+    return { code: 127, out: "", err: `${cmd[0]}: ${(e as Error).message}` };
+  }
 }
 
 export function ffmpeg(args: string[], cwd?: string): string {
