@@ -2,7 +2,8 @@
 // transcriber and ends with the doctor. Bun only.
 //   bun lib/edit-engine/cli.ts setup [--no-transcriber] [--no-model]
 // 1. Binary files: every file of assets/checksums.json that is missing or has another sha256
-//    (squads add 0.3.x saves binaries as text) comes back from its public source, pinned and
+//    (squads add 0.3.x saves binaries as text) comes back first from the pack's own public
+//    repository at the tag of this version (config/setup.json `pack`), else from its public source, pinned and
 //    checked by sha256 (config/setup.json, config/library.json), and is written as bytes. Kit
 //    music comes back as the original track, into the library cache; the generated files
 //    (synthesized effects, placeholder screen) are drawn again by ffmpeg. Idempotent: when
@@ -27,9 +28,14 @@ import { synthAll } from "./sfx-synth.ts";
 import { SQUAD_ROOT } from "./spec.ts";
 
 interface FontSource { source: string; url: string; sha256: string; archive_sha256?: string; entry?: string }
-interface SetupConfig { fonts: Record<string, FontSource>; generated: Record<string, "sfx-synth" | "placeholder-screen">; transcriber: { version: string; repo: string; commit: string; model: string; model_size: string } }
+interface SetupConfig { pack?: { source: string; raw_base: string }; fonts: Record<string, FontSource>; generated: Record<string, "sfx-synth" | "placeholder-screen">; transcriber: { version: string; repo: string; commit: string; model: string; model_size: string } }
 
 const config = (): SetupConfig => JSON.parse(readFileSync(join(SQUAD_ROOT, "config", "setup.json"), "utf8"));
+
+/** The installed version, read from squad.yaml (the tag of the pack's public repository is v<version>). */
+function packVersion(): string | null {
+  try { return readFileSync(join(SQUAD_ROOT, "squad.yaml"), "utf8").match(/^version:\s*["']?([0-9][0-9A-Za-z.+-]*)/m)?.[1] ?? null; } catch { return null; }
+}
 const sha = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 
 async function download(url: string): Promise<Uint8Array> {
@@ -87,8 +93,24 @@ export async function repairBinaries(): Promise<RepairResult> {
     if (got !== sums[file]) { writeChecksum(file, got); res.adopted.push(file); }
     res.repaired.push({ file, how });
   };
+  // first source: the exact bytes of this version in the pack's own public repository (one request
+  // per file, written only when the sha256 matches checksums.json); what it cannot serve falls
+  // through to the per-file sources below
+  const version = packVersion();
+  const packBase = cfg.pack && version ? cfg.pack.raw_base.replace("{version}", version) : null;
   for (const file of before.broken) {
     const dest = join(SQUAD_ROOT, file);
+    if (packBase) {
+      try {
+        const body = await download(`${packBase}/${file.split("/").map(encodeURIComponent).join("/")}`);
+        res.downloads++;
+        if (sha(body) === sums[file]) {
+          writeBinary(dest, body);
+          res.repaired.push({ file, how: `baixado do repositório público do EditAi (v${version})` });
+          continue;
+        }
+      } catch { /* offline, tag missing or file moved: the per-file sources below */ }
+    }
     try {
       const font = cfg.fonts[file];
       const kit = kitTrack(file);

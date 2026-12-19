@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.5.1 (2026-12-18)
+
+Correção de instalação. Quem baixava pelo squads.sh recebia o pacote sem o motor (`lib/edit-engine/cli.ts`), sem o resto do código, sem fontes e sem áudios. Havia três causas: o repositório estava privado, o comando da página (`squads add avantis-agency/editai/editai`) procura o squad numa subpasta `editai/` que não existia, e o zip do squads.sh guarda só `.md`, `.json` e `.yaml`.
+
+### corrigido
+
+- **Repositório público** e squad na subpasta `editai/` do repositório: `npx squads add avantis-agency/editai/editai -y`, `squads add editai` e `squads add avantis-agency/editai` instalam o pacote inteiro em `~/squads/editai`.
+- **`doctor` sem ffmpeg:** antes, o `doctor` parava com um erro do Bun quando o ffmpeg não estava instalado. Agora ele mostra `FALTA ffmpeg` com o comando que resolve (`run()` em `measure.ts` devolve código 127 quando o programa não existe).
+
+### alterado
+
+- **`setup` repara os binários primeiro com os bytes exatos desta versão,** baixados do repositório público do EditAi na tag `v<versão>` (`config/setup.json`, chave `pack`) e conferidos pelo SHA-256 de `assets/checksums.json`. O que não vier de lá segue pelas fontes de antes. Assim a música do kit e os arquivos gerados voltam iguais, sem precisar do ffmpeg.
+- **README como página de venda em português,** com a instalação em 4 passos para Windows e macOS, a tabela "se algo travar", o aviso sobre o botão ".zip" do squads.sh e o link do pacote completo na release do GitHub.
+- **Descrição do `squad.yaml` em português.** `squad.yaml` 2.5.1.
+
+### não mudou
+
+- O render, o QA, os templates, os specs e os binários: um spec da 2.5.0 renderiza do mesmo jeito.
+
 ## 2.5.0 (2026-11-06)
 
 Versão de venda no squads.sh. Quem compra instala com `squads add` e não tem `git clone`, porque o repositório é privado. A CLI `squads` 0.3.x grava todo arquivo como texto e estraga fontes e áudios, então o primeiro passo agora é um comando que repara isso sozinho (trace `editai-venda-20261106-170458`).

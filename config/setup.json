@@ -1,5 +1,9 @@
 {
   "about": "Sources of `bun lib/edit-engine/cli.ts setup`. Fonts: the public file each one came from, pinned to a commit or a release and checked by sha256. Kit sound effects and music: the same pinned source as `library pull` (config/library.json). The local transcriber: one pinned version, installed by its own installer where it always lives, never inside the squad.",
+  "pack": {
+    "source": "the public repository of the pack itself (github.com/avantis-agency/editai), at the tag of the installed version; every file checked by the sha256 of assets/checksums.json before it is written",
+    "raw_base": "https://raw.githubusercontent.com/avantis-agency/editai/v{version}/editai"
+  },
   "fonts": {
     "assets/fonts/Anton-Regular.ttf": {
       "source": "Google Fonts (github.com/google/fonts), ofl/anton, commit e0a8124cf36bb7c32ca68e5d46d6acdbc3df866a",
